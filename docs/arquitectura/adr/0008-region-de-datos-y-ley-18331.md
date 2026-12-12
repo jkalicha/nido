@@ -36,7 +36,7 @@ Opción 3: **todo en Estados Unidos, costa este**. El modelo se llama con `infer
 | 5 | Delegado de protección de datos (Ley 19.670, art. 40) | Alcanza a las empresas privadas que tratan datos sensibles como actividad principal: designamos a un integrante del equipo | Al constituir la empresa |
 | 6 | Avisar a la URCDP de un incidente de seguridad dentro de las 72 horas (Decreto 64/020, art. 4) | Procedimiento escrito en el runbook, con responsable y plantilla de aviso | Antes de la etapa 1 |
 | 7 | Derechos de acceso, rectificación y supresión (arts. 14 y 15) | Exportar y borrar los datos de una persona desde la app; el borrado alcanza la base, los archivos y los registros de los proveedores donde se pueda | En el POC |
-| 8 | Que cada persona sepa qué viaja por WhatsApp | **Decisión del equipo (11/12): el recordatorio incluye el nombre del medicamento.** Meta lo ve, así que el consentimiento lo dice en una frase aparte | Antes de la etapa 1 |
+| 8 | Que cada persona sepa qué viaja por WhatsApp | **Decisión del equipo (11/12): el recordatorio incluye el nombre del medicamento.** Meta lo ve y la vista previa de WhatsApp lo muestra en la pantalla bloqueada, así que el consentimiento lo dice en una frase aparte. Es una excepción a RNF-PRI-02, que sigue valiendo para los avisos push | Antes de la etapa 1 |
 
 **HIPAA no aplica:** es una ley de EE. UU. para prestadores de ese país, y nuestras familias están en Uruguay. Por eso no contratamos los acuerdos HIPAA de Supabase o Vercel, que cuestan cientos de dólares por mes. Aplicamos las mismas buenas prácticas (cifrado, permisos mínimos, auditoría) sin pagar la certificación.
 
