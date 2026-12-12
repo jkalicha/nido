@@ -1,0 +1,43 @@
+# ADR-0012 · WhatsApp con la Cloud API de Meta, sin intermediarios
+
+- **Estado:** Propuesta
+- **Fecha:** 11/12/2026
+- **Responsable:** Juan
+- **Relacionado:** [ADR-0002](0002-asistente-en-la-app-y-whatsapp-para-avisos.md), [ADR-0008](0008-region-de-datos-y-ley-18331.md), RF-AVI-01 a 05, QS9, riesgo R4
+
+## Contexto
+
+Según ADR-0002, WhatsApp se usa para avisos con botones y el asistente vive en la app. Además, los adultos mayores van a usar Nido «con algo simple», sobre todo desde WhatsApp (respuesta del equipo, 11/12). Por lo tanto WhatsApp es **el canal principal de los adultos mayores**.
+
+Lo que encontramos:
+
+- Meta cobra por mensaje de plantilla. Uruguay está en el grupo «Resto de Latinoamérica»: un mensaje de utilidad cuesta unos USD 0,0113, según agregadores que citan la tarifa vigente desde el 01/10/2026 (se confirma en la tarifa oficial de Meta). Las respuestas dentro de la ventana de 24 horas que abrió la persona no se cobran.
+- Los intermediarios (Twilio, 360dialog) cobran un recargo por mensaje.
+- Para salir de los límites iniciales hay que verificar el negocio en Meta, y eso pide una empresa (ADR-0008, obligación 4).
+
+## Opciones consideradas
+
+1. **Cloud API de Meta directo:** lo más barato y con control total. Hay que hacer la verificación y la aprobación de plantillas nosotros.
+2. **Twilio:** más fácil de arrancar, pero con recargo, un proveedor más y otra transferencia que consentir.
+3. **Solo push en el POC:** no sirve para los adultos mayores, que son justamente los que usan WhatsApp.
+
+## Decisión
+
+Opción 1.
+
+| Uso | Cómo funciona |
+| --- | --- |
+| Recordatorio de medicación | Plantilla de utilidad con el nombre del medicamento y dos botones: «Ya la tomé» y «Más tarde». **Decisión del equipo (11/12): el recordatorio siempre lleva el nombre**, y el consentimiento lo explica |
+| Confirmación | El botón llega al webhook (función `whatsapp-webhook`), que registra la toma y avisa a la organizadora si no hubo respuesta en el plazo configurado |
+| Adultos mayores sin app | La organizadora los invita desde la app; el adulto mayor acepta respondiendo al primer mensaje (opt-in). No necesita cuenta ni contraseña |
+| Inicio de sesión en la app | Código de un solo uso enviado como plantilla de autenticación por nuestra propia integración (hook de envío de Supabase Auth), sin Twilio |
+| Mensajes libres | Si alguien le escribe una pregunta a Nido por WhatsApp, recibe un enlace a la app: el asistente no responde por WhatsApp (ADR-0002 y política de Meta, R4) |
+
+Costo estimado del piloto: un adulto mayor con 3 recordatorios por día genera unos 90 mensajes por mes, cerca de USD 1. Con 50 familias y otros avisos, **unos USD 30 a 60 por mes**.
+
+## Consecuencias
+
+- **Más fácil:** costo mínimo y un solo proveedor del canal.
+- **Más difícil:** cada plantilla nueva pasa por la aprobación de Meta. Las primeras se piden al comienzo del POC.
+- **A vigilar:** cambios en la tarifa o en la política de Meta (R4). El canal está desacoplado del núcleo: si WhatsApp falla, los avisos salen por push.
+- **Cómo se verifica:** QS9 de punta a punta (recordatorio, botón, registro de la toma y aviso a la organizadora) en el spike de ADR-0007.

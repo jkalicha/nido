@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nido · Cómo construir la arquitectura</title>
+<style>
+  :root{
+    --tinta:#131A24; --accion:#16243A; --gris:#556070; --gris-claro:#98A2AE;
+    --fondo:#F4F6F8; --linea:#E3E8EE; --blanco:#FFFFFF;
+    --ok:#1F6B43; --ok-fondo:#E3EFE7; --curso:#7A4A00; --curso-fondo:#FFF3D6;
+    --falta:#C8322B; --falta-fondo:#FBE7E5; --info-fondo:#E9EEF5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--tinta);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:40px 24px 64px}
+  header{border-bottom:2px solid var(--accion);padding-bottom:20px;margin-bottom:28px}
+  h1{font-size:2rem;line-height:1.2;margin:0 0 8px;color:var(--accion)}
+  .sub{color:var(--gris);margin:0;max-width:72ch}
+  .estado{display:inline-block;margin-top:12px;padding:2px 10px;border-radius:999px;
+    background:var(--curso-fondo);color:var(--curso);font-size:.85rem;font-weight:600}
+  h2{font-size:1.3rem;color:var(--accion);margin:44px 0 10px}
+  p{max-width:75ch}
+  .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:20px 22px}
+  figure{margin:16px 0 0;background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:16px}
+  figure svg{width:100%;height:auto;display:block}
+  figcaption{color:var(--gris);font-size:.92rem;margin-top:10px;max-width:80ch}
+  .reglas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+  .regla{background:var(--blanco);border:1px solid var(--linea);border-left:4px solid var(--accion);
+    border-radius:8px;padding:12px 14px}
+  .regla b{display:block;color:var(--accion);margin-bottom:4px}
+  .regla span{color:var(--gris);font-size:.93rem}
+  table{width:100%;border-collapse:collapse;background:var(--blanco);border:1px solid var(--linea);
+    border-radius:10px;overflow:hidden;font-size:.95rem;margin-top:12px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
+  th{background:var(--info-fondo);color:var(--accion);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td:first-child{font-weight:600;white-space:nowrap}
+  .num{text-align:right;white-space:nowrap}
+  .total td{background:var(--info-fondo);font-weight:700}
+  ol.pasos{list-style:none;padding:0;margin:14px 0 0;counter-reset:p}
+  ol.pasos li{counter-increment:p;position:relative;background:var(--blanco);border:1px solid var(--linea);
+    border-radius:10px;padding:14px 16px 14px 62px;margin-bottom:10px}
+  ol.pasos li::before{content:counter(p);position:absolute;left:16px;top:14px;width:30px;height:30px;
+    border-radius:50%;background:var(--accion);color:#fff;font-weight:700;display:grid;place-items:center}
+  ol.pasos li.paralelo::before{background:var(--curso)}
+  .cuando{font-size:.85rem;color:var(--gris);font-weight:600}
+  ol.pasos b{color:var(--accion)}
+  .aviso{background:var(--falta-fondo);border:1px solid #F1C9C5;border-radius:10px;padding:14px 18px;margin-top:14px}
+  .aviso b{color:var(--falta)}
+  ul.compacta{margin:8px 0 0;padding-left:20px}
+  ul.compacta li{margin-bottom:4px}
+  a{color:var(--accion)}
+  footer{margin-top:48px;color:var(--gris);font-size:.88rem;border-top:1px solid var(--linea);padding-top:16px}
+  @media (max-width:640px){h1{font-size:1.55rem} td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Cómo construir Nido</h1>
+  <p class="sub">La arquitectura del producto en una página: qué piezas lo forman, cómo viajan los datos, cómo se escribe el código con agentes de IA y en qué orden se construye. El detalle está en los ADR 0007 a 0013.</p>
+  <span class="estado">Propuesta · 11/12/2026 · para la revisión de arquitectura</span>
+</header>
+
+<section>
+  <h2>Cuatro reglas que sostienen todo</h2>
+  <div class="reglas">
+    <div class="regla"><b>El asistente nunca decide permisos</b><span>La base de datos filtra con la identidad de la persona antes de que la IA vea nada.</span></div>
+    <div class="regla"><b>La IA propone, una persona confirma</b><span>Nada que extraiga la IA se guarda sin el «sí» de alguien de la familia.</span></div>
+    <div class="regla"><b>Todo en EE. UU., con consentimiento</b><span>Un solo país para explicar y una sola transferencia que la familia acepta por escrito.</span></div>
+    <div class="regla"><b>Lo que puede revisar una máquina, lo revisa la CI</b><span>Los agentes escriben el código; las pruebas automáticas y una persona deciden si entra.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>1 · Las piezas</h2>
+  <p>Un único proveedor (Supabase) aloja la base, el inicio de sesión, los archivos y las funciones. Hacia afuera, Nido solo habla con cuatro servicios: el modelo de IA, la transcripción de audio, las notificaciones push y WhatsApp.</p>
+  <figure>
+    <svg viewBox="0 0 960 490" role="img" aria-labelledby="d1t">
+      <title id="d1t">Diagrama de contenedores de Nido</title>
+      <defs>
+        <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#556070"/>
+        </marker>
+      </defs>
+      <style>
+        .t{font:600 14px system-ui,-apple-system,Arial,sans-serif;fill:#131A24}
+        .s{font:12.5px system-ui,-apple-system,Arial,sans-serif;fill:#556070}
+        .tb{font:600 14px system-ui,-apple-system,Arial,sans-serif;fill:#fff}
+        .sb{font:12.5px system-ui,-apple-system,Arial,sans-serif;fill:#CBD5E1}
+        .et{font:700 12px system-ui,-apple-system,Arial,sans-serif;fill:#16243A;letter-spacing:.02em}
+        .flecha{stroke:#556070;stroke-width:1.6;fill:none;marker-end:url(#fl)}
+        .rot{font:12px system-ui,-apple-system,Arial,sans-serif;fill:#556070}
+      </style>
+
+      <!-- columna personas -->
+      <text x="20" y="34" class="et">PERSONAS</text>
+      <rect x="20" y="60" width="170" height="62" rx="8" fill="#E9EEF5" stroke="#16243A"/>
+      <text x="105" y="86" text-anchor="middle" class="t">Familia</text>
+      <text x="105" y="106" text-anchor="middle" class="s">organizadora, cuidadora</text>
+      <rect x="20" y="340" width="170" height="62" rx="8" fill="#E9EEF5" stroke="#16243A"/>
+      <text x="105" y="366" text-anchor="middle" class="t">Adulto mayor</text>
+      <text x="105" y="386" text-anchor="middle" class="s">sin app, por WhatsApp</text>
+
+      <!-- canales -->
+      <text x="230" y="34" class="et">CANALES</text>
+      <rect x="230" y="60" width="170" height="62" rx="8" fill="#fff" stroke="#16243A"/>
+      <text x="315" y="86" text-anchor="middle" class="t">App Nido</text>
+      <text x="315" y="106" text-anchor="middle" class="s">Expo · iOS, Android, web</text>
+      <rect x="230" y="340" width="170" height="62" rx="8" fill="#fff" stroke="#16243A"/>
+      <text x="315" y="366" text-anchor="middle" class="t">WhatsApp</text>
+      <text x="315" y="386" text-anchor="middle" class="s">Cloud API de Meta</text>
+
+      <!-- supabase -->
+      <rect x="440" y="20" width="300" height="456" rx="12" fill="#F4F6F8" stroke="#16243A" stroke-dasharray="6 4"/>
+      <text x="456" y="44" class="et">SUPABASE · EE. UU. ESTE</text>
+      <rect x="460" y="60" width="260" height="62" rx="8" fill="#16243A"/>
+      <text x="590" y="86" text-anchor="middle" class="tb">api</text>
+      <text x="590" y="106" text-anchor="middle" class="sb">monolito modular · permisos</text>
+      <rect x="460" y="150" width="260" height="62" rx="8" fill="#16243A"/>
+      <text x="590" y="176" text-anchor="middle" class="tb">asistente</text>
+      <text x="590" y="196" text-anchor="middle" class="sb">extracción · respuestas con citas</text>
+      <rect x="460" y="240" width="260" height="62" rx="8" fill="#16243A"/>
+      <text x="590" y="266" text-anchor="middle" class="tb">recordatorios</text>
+      <text x="590" y="286" text-anchor="middle" class="sb">pg_cron cada minuto + cola</text>
+      <rect x="460" y="340" width="260" height="62" rx="8" fill="#16243A"/>
+      <text x="590" y="366" text-anchor="middle" class="tb">whatsapp-webhook</text>
+      <text x="590" y="386" text-anchor="middle" class="sb">recibe los botones</text>
+      <rect x="460" y="420" width="125" height="44" rx="8" fill="#E3EFE7" stroke="#1F6B43"/>
+      <text x="522" y="447" text-anchor="middle" class="t">Postgres + RLS</text>
+      <rect x="595" y="420" width="125" height="44" rx="8" fill="#E3EFE7" stroke="#1F6B43"/>
+      <text x="657" y="447" text-anchor="middle" class="t">Storage privado</text>
+
+      <!-- externos -->
+      <text x="780" y="34" class="et">SERVICIOS EXTERNOS</text>
+      <rect x="780" y="120" width="160" height="62" rx="8" fill="#fff" stroke="#98A2AE"/>
+      <text x="860" y="146" text-anchor="middle" class="t">Claude</text>
+      <text x="860" y="166" text-anchor="middle" class="s">Anthropic · EE. UU.</text>
+      <rect x="780" y="196" width="160" height="50" rx="8" fill="#fff" stroke="#98A2AE"/>
+      <text x="860" y="226" text-anchor="middle" class="t">Transcripción</text>
+      <rect x="780" y="262" width="160" height="62" rx="8" fill="#fff" stroke="#98A2AE"/>
+      <text x="860" y="288" text-anchor="middle" class="t">Expo Push</text>
+      <text x="860" y="308" text-anchor="middle" class="s">avisos al celular</text>
+
+      <!-- flechas -->
+      <path class="flecha" d="M190,91 H226"/>
+      <path class="flecha" d="M400,91 H456"/>
+      <path class="flecha" d="M590,122 V146"/>
+      <path class="flecha" d="M720,175 H776"/>
+      <path class="flecha" d="M720,192 L776,215"/>
+      <path class="flecha" d="M720,280 H776"/>
+      <path class="flecha" d="M460,290 L404,350"/>
+      <path class="flecha" d="M230,364 H194"/>
+      <path class="flecha" d="M190,382 H226"/>
+      <path class="flecha" d="M400,371 H456"/>
+      <path class="flecha" d="M522,402 V416"/>
+      <text x="210" y="422" text-anchor="middle" class="rot">botones</text>
+    </svg>
+    <figcaption>Las cuatro funciones leen y escriben en Postgres, donde cada tabla con datos de una familia tiene permisos por fila (RLS). La API y el asistente son despliegues separados: si el asistente falla o se apaga, el resto de Nido sigue funcionando.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>2 · Qué pasa cuando alguien le pregunta al asistente</h2>
+  <p>Es el flujo más delicado: datos de salud de varias personas, con permisos distintos, que pasan por una IA. El orden importa: <b>primero se filtra y después se pregunta</b>.</p>
+  <figure>
+    <svg viewBox="0 0 960 470" role="img" aria-labelledby="d2t">
+      <title id="d2t">Secuencia de una pregunta al asistente</title>
+      <defs>
+        <marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#16243A"/>
+        </marker>
+      </defs>
+      <style>
+        .cab{font:600 14px system-ui,-apple-system,Arial,sans-serif;fill:#fff}
+        .m{font:13px system-ui,-apple-system,Arial,sans-serif;fill:#131A24}
+        .mn{font:700 12px system-ui,-apple-system,Arial,sans-serif;fill:#fff}
+        .vida{stroke:#98A2AE;stroke-dasharray:4 4}
+        .ida{stroke:#16243A;stroke-width:1.6;marker-end:url(#f2)}
+        .vuelta{stroke:#16243A;stroke-width:1.6;stroke-dasharray:6 4;marker-end:url(#f2)}
+      </style>
+      <!-- cabeceras -->
+      <g>
+        <rect x="40" y="16" width="120" height="40" rx="8" fill="#16243A"/><text x="100" y="41" text-anchor="middle" class="cab">App</text>
+        <rect x="240" y="16" width="120" height="40" rx="8" fill="#16243A"/><text x="300" y="41" text-anchor="middle" class="cab">api</text>
+        <rect x="440" y="16" width="120" height="40" rx="8" fill="#1F6B43"/><text x="500" y="41" text-anchor="middle" class="cab">Postgres</text>
+        <rect x="640" y="16" width="120" height="40" rx="8" fill="#16243A"/><text x="700" y="41" text-anchor="middle" class="cab">asistente</text>
+        <rect x="820" y="16" width="120" height="40" rx="8" fill="#556070"/><text x="880" y="41" text-anchor="middle" class="cab">Claude</text>
+      </g>
+      <line class="vida" x1="100" y1="56" x2="100" y2="455"/>
+      <line class="vida" x1="300" y1="56" x2="300" y2="455"/>
+      <line class="vida" x1="500" y1="56" x2="500" y2="455"/>
+      <line class="vida" x1="700" y1="56" x2="700" y2="455"/>
+      <line class="vida" x1="880" y1="56" x2="880" y2="455"/>
+
+      <!-- pasos -->
+      <line class="ida" x1="100" y1="96" x2="296" y2="96"/>
+      <text x="112" y="88" class="m">«¿Qué toma mamá a la noche?»</text>
+
+      <rect x="306" y="112" width="188" height="26" rx="6" fill="#E9EEF5"/>
+      <text x="314" y="130" class="m">valida sesión y rol</text>
+
+      <line class="ida" x1="300" y1="170" x2="496" y2="170"/>
+      <text x="312" y="162" class="m">consulta con su identidad</text>
+
+      <rect x="506" y="186" width="188" height="44" rx="6" fill="#E3EFE7"/>
+      <text x="514" y="204" class="m">RLS deja pasar solo</text>
+      <text x="514" y="222" class="m">lo que su rol permite</text>
+
+      <line class="vuelta" x1="500" y1="252" x2="304" y2="252"/>
+      <text x="312" y="244" class="m">registros permitidos</text>
+
+      <line class="ida" x1="300" y1="290" x2="696" y2="290"/>
+      <text x="312" y="282" class="m">pregunta + registros (nada más)</text>
+
+      <line class="ida" x1="700" y1="330" x2="876" y2="330"/>
+      <text x="712" y="322" class="m">registros con citas</text>
+
+      <line class="vuelta" x1="880" y1="370" x2="704" y2="370"/>
+      <text x="712" y="362" class="m">respuesta citada</text>
+
+      <rect x="560" y="384" width="134" height="26" rx="6" fill="#FBE7E5"/>
+      <text x="568" y="402" class="m">¿opina? → bloquea</text>
+
+      <line class="vuelta" x1="700" y1="438" x2="104" y2="438"/>
+      <text x="112" y="430" class="m">«Enalapril 10 mg a las 20:00» · fuente: receta del 03/12</text>
+    </svg>
+    <figcaption>El asistente no tiene acceso directo a la base: solo recibe lo que la API ya filtró. Las guardas clínicas revisan la respuesta antes de mostrarla; si la IA opina sobre un tratamiento, la respuesta se reemplaza por «consultalo con tu médico».</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>3 · Cómo llega un recordatorio por WhatsApp</h2>
+  <p>Es el camino del adulto mayor: no tiene que instalar nada ni iniciar sesión. Recibe el mensaje y toca un botón.</p>
+  <figure>
+    <svg viewBox="0 0 960 300" role="img" aria-labelledby="d3t">
+      <title id="d3t">Flujo de un recordatorio de medicación por WhatsApp</title>
+      <defs>
+        <marker id="f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#556070"/>
+        </marker>
+      </defs>
+      <style>
+        .t3{font:600 13.5px system-ui,-apple-system,Arial,sans-serif;fill:#131A24}
+        .s3{font:12px system-ui,-apple-system,Arial,sans-serif;fill:#556070}
+        .f3{stroke:#556070;stroke-width:1.6;fill:none;marker-end:url(#f3)}
+        .wa{font:13px system-ui,-apple-system,Arial,sans-serif;fill:#131A24}
+        .bt{font:600 12.5px system-ui,-apple-system,Arial,sans-serif;fill:#16243A}
+      </style>
+      <rect x="10" y="40" width="150" height="62" rx="8" fill="#fff" stroke="#16243A"/>
+      <text x="85" y="66" text-anchor="middle" class="t3">pg_cron</text>
+      <text x="85" y="86" text-anchor="middle" class="s3">cada minuto busca</text>
+      <rect x="200" y="40" width="150" height="62" rx="8" fill="#fff" stroke="#16243A"/>
+      <text x="275" y="66" text-anchor="middle" class="t3">Cola</text>
+      <text x="275" y="86" text-anchor="middle" class="s3">con reintentos</text>
+      <rect x="390" y="40" width="150" height="62" rx="8" fill="#fff" stroke="#16243A"/>
+      <text x="465" y="66" text-anchor="middle" class="t3">Meta</text>
+      <text x="465" y="86" text-anchor="middle" class="s3">plantilla aprobada</text>
+      <path class="f3" d="M160,71 H196"/>
+      <path class="f3" d="M350,71 H386"/>
+      <path class="f3" d="M540,71 H596"/>
+
+      <!-- mensaje -->
+      <rect x="600" y="14" width="250" height="150" rx="14" fill="#E3EFE7" stroke="#1F6B43"/>
+      <text x="618" y="42" class="wa">💊 Hora de tu medicación</text>
+      <text x="618" y="64" class="wa" font-weight="600">Enalapril 10 mg · 9:00</text>
+      <rect x="618" y="84" width="102" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
+      <text x="669" y="105" text-anchor="middle" class="bt">Ya la tomé</text>
+      <rect x="730" y="84" width="102" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
+      <text x="781" y="105" text-anchor="middle" class="bt">Más tarde</text>
+      <text x="618" y="148" class="s3">lo ve el adulto mayor</text>
+
+      <!-- vuelta -->
+      <path class="f3" d="M725,164 V200 H546"/>
+      <rect x="390" y="180" width="150" height="62" rx="8" fill="#16243A"/>
+      <text x="465" y="206" text-anchor="middle" class="t3" fill="#fff" style="fill:#fff">webhook</text>
+      <text x="465" y="226" text-anchor="middle" class="s3" style="fill:#CBD5E1">registra la toma</text>
+      <path class="f3" d="M390,211 H354"/>
+      <rect x="200" y="180" width="150" height="62" rx="8" fill="#FFF3D6" stroke="#7A4A00"/>
+      <text x="275" y="206" text-anchor="middle" class="t3">¿Sin respuesta?</text>
+      <text x="275" y="226" text-anchor="middle" class="s3">pasado el plazo</text>
+      <path class="f3" d="M200,211 H164"/>
+      <rect x="10" y="180" width="150" height="62" rx="8" fill="#E9EEF5" stroke="#16243A"/>
+      <text x="85" y="206" text-anchor="middle" class="t3">Push</text>
+      <text x="85" y="226" text-anchor="middle" class="s3">a la organizadora</text>
+      <text x="10" y="282" class="s3">Si WhatsApp falla, el recordatorio sale igual por push.</text>
+    </svg>
+    <figcaption>El mensaje lleva el nombre del medicamento (decisión del equipo, 11/12). Como Meta lo ve, el consentimiento lo dice en una frase aparte. Cada recordatorio cuesta unos USD 0,011.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>4 · Cómo se escribe el código con agentes de IA</h2>
+  <p>Los agentes escriben rápido, pero pueden romper reglas que no ven. Por eso cada cambio pasa por los mismos controles automáticos, y una persona del equipo da la aprobación final.</p>
+  <figure>
+    <svg viewBox="0 0 960 230" role="img" aria-labelledby="d4t">
+      <title id="d4t">Flujo de trabajo con agentes de IA</title>
+      <defs>
+        <marker id="f4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#556070"/>
+        </marker>
+      </defs>
+      <style>
+        .t4{font:600 13.5px system-ui,-apple-system,Arial,sans-serif;fill:#131A24}
+        .s4{font:12px system-ui,-apple-system,Arial,sans-serif;fill:#556070}
+        .f4{stroke:#556070;stroke-width:1.6;fill:none;marker-end:url(#f4)}
+        .ck{font:12.5px system-ui,-apple-system,Arial,sans-serif;fill:#131A24}
+      </style>
+      <rect x="10" y="30" width="140" height="62" rx="8" fill="#E9EEF5" stroke="#16243A"/>
+      <text x="80" y="56" text-anchor="middle" class="t4">Especificación</text>
+      <text x="80" y="76" text-anchor="middle" class="s4">criterios y pruebas</text>
+      <rect x="190" y="30" width="140" height="62" rx="8" fill="#fff" stroke="#16243A"/>
+      <text x="260" y="56" text-anchor="middle" class="t4">Agente de IA</text>
+      <text x="260" y="76" text-anchor="middle" class="s4">PR chico en una rama</text>
+      <rect x="370" y="14" width="220" height="134" rx="8" fill="#16243A"/>
+      <text x="480" y="38" text-anchor="middle" class="t4" style="fill:#fff">CI automática</text>
+      <text x="390" y="62" class="ck" style="fill:#CBD5E1">✓ tipos estrictos y estilo</text>
+      <text x="390" y="82" class="ck" style="fill:#CBD5E1">✓ pruebas de app y API</text>
+      <text x="390" y="102" class="ck" style="fill:#CBD5E1">✓ nadie ve otra familia</text>
+      <text x="390" y="122" class="ck" style="fill:#CBD5E1">✓ evaluación de la IA</text>
+      <text x="390" y="140" class="ck" style="fill:#CBD5E1">✓ sin secretos en el código</text>
+      <rect x="630" y="30" width="140" height="62" rx="8" fill="#FFF3D6" stroke="#7A4A00"/>
+      <text x="700" y="56" text-anchor="middle" class="t4">Revisión</text>
+      <text x="700" y="76" text-anchor="middle" class="s4">una persona aprueba</text>
+      <rect x="810" y="30" width="140" height="62" rx="8" fill="#E3EFE7" stroke="#1F6B43"/>
+      <text x="880" y="56" text-anchor="middle" class="t4">Despliegue</text>
+      <text x="880" y="76" text-anchor="middle" class="s4">lo hace la CI</text>
+      <path class="f4" d="M150,61 H186"/>
+      <path class="f4" d="M330,61 H366"/>
+      <path class="f4" d="M590,61 H626"/>
+      <path class="f4" d="M770,61 H806"/>
+      <path class="f4" d="M480,148 V185 H260 V96"/>
+      <text x="270" y="204" class="s4">si algo falla, el agente corrige y vuelve a intentar</text>
+    </svg>
+    <figcaption>Todo vive en un monorepo nuevo (<code>apps/movil</code>, <code>supabase/</code>, <code>packages/dominio</code>, <code>packages/ia</code>) con un <code>AGENTS.md</code> corto. Si una regla se rompe seguido, deja de ser instrucción y pasa a ser un control de la CI. Los agentes nunca tienen credenciales de producción.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Las decisiones, en una tabla</h2>
+  <table>
+    <thead><tr><th>Pieza</th><th>Elección</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td>Lenguaje</td><td>TypeScript estricto en todo</td><td>Un solo lenguaje, muy conocido por los agentes; los tipos atrapan errores antes de la revisión</td></tr>
+      <tr><td>App</td><td>Expo (React Native)</td><td>Una base para iOS, Android y web; push gratis; actualizaciones sin pasar por la tienda</td></tr>
+      <tr><td>Plataforma</td><td>Supabase, EE. UU. este</td><td>Base, login, archivos, funciones y tareas programadas en un proveedor; USD 25 por mes</td></tr>
+      <tr><td>Región</td><td>EE. UU., con consentimiento</td><td>La IA ya guarda en EE. UU.; Europa o San Pablo no evitan la transferencia</td></tr>
+      <tr><td>IA</td><td>Claude por la API de Anthropic</td><td>No entrena con los datos ni guarda las conversaciones por defecto; procesa en EE. UU.</td></tr>
+      <tr><td>Búsqueda</td><td>Filtros en Postgres, sin índice vectorial</td><td>Los datos de una familia entran enteros en el modelo, con los mismos permisos que el resto</td></tr>
+      <tr><td>Audio</td><td>Servicio externo detrás de un adaptador</td><td>Claude no acepta audio; el proveedor se elige probando 20 audios</td></tr>
+      <tr><td>WhatsApp</td><td>Cloud API de Meta, directo</td><td>El canal de los adultos mayores, al menor costo</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>En qué orden se construye</h2>
+  <p>Objetivo: familias usando Nido con sus datos reales en 3 o 4 meses. La parte legal avanza en paralelo, porque sin ella no se puede arrancar.</p>
+  <ol class="pasos">
+    <li><span class="cuando">Semana 1 · Spike</span><br><b>Probar las piezas de punta a punta.</b> Inicio de sesión, una tabla con permisos y su prueba, un push, un recordatorio de WhatsApp con botón. En la misma semana, la prueba de 20 audios para elegir la transcripción.</li>
+    <li><span class="cuando">Semanas 2 y 3 · Base</span><br><b>Preparar el terreno para los agentes.</b> Monorepo, CI con todos los controles, <code>AGENTS.md</code>, el esquema de datos con sus permisos y el set de evaluación de la IA con 50 recetas y 50 preguntas ficticias.</li>
+    <li><span class="cuando">Semanas 4 a 8 · POC</span><br><b>Construir lo que valida el producto.</b> Medicación y recordatorios, foto de receta con confirmación, asistente con citas, avisos por WhatsApp, exportar y borrar los datos de una persona.</li>
+    <li class="paralelo"><span class="cuando">Meses 1 a 3 · En paralelo</span><br><b>Dejar todo en regla.</b> Constituir la empresa, designar al delegado de datos, aceptar los contratos de los proveedores, inscribir la base en la URCDP, que un asesor revise el consentimiento y verificar el negocio en Meta.</li>
+    <li><span class="cuando">Meses 3 y 4 · Etapa 1 del piloto</span><br><b>Familias con datos reales.</b> Medir el uso, el acierto de la IA y el costo real por familia, y ajustar.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Cuánto cuesta el piloto</h2>
+  <table>
+    <thead><tr><th>Rubro</th><th class="num">USD por mes</th><th>Nota</th></tr></thead>
+    <tbody>
+      <tr><td>Supabase Pro</td><td class="num">25</td><td>Precio publicado</td></tr>
+      <tr><td>Claude</td><td class="num">140 a 310</td><td>Extracción y asistente, 50 familias</td></tr>
+      <tr><td>WhatsApp</td><td class="num">30 a 60</td><td>Unos 90 recordatorios por adulto mayor al mes</td></tr>
+      <tr><td>Transcripción</td><td class="num">menos de 10</td><td></td></tr>
+      <tr><td>Expo, Sentry, PostHog</td><td class="num">0 a 20</td><td>Planes gratuitos o de entrada</td></tr>
+      <tr><td>Tiendas de apps</td><td class="num">unos 10</td><td>Apple USD 99 al año; Google USD 25 una vez</td></tr>
+      <tr class="total"><td>Total</td><td class="num">200 a 430</td><td>Es una estimación: se reemplaza por el costo medido en la etapa 1</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Lo que falta resolver</h2>
+  <div class="aviso">
+    <b>Sin empresa no hay piloto con datos reales.</b> Hace falta un responsable legal para inscribir la base en la URCDP, firmar los contratos con los proveedores y verificar el negocio en Meta (PP-25).
+  </div>
+  <ul class="compacta">
+    <li>Confirmar en la fuente oficial que Anthropic y Supabase no están en el Data Privacy Framework, y la tarifa de Meta para Uruguay.</li>
+    <li>Que un asesor legal valide el checklist de la Ley 18.331 (ADR-0008).</li>
+    <li>Revisar la batería de seguridad contra el OWASP Top 10 para LLM 2026.</li>
+    <li>Confirmar los límites actuales de las funciones de Supabase (las fuentes no coinciden).</li>
+  </ul>
+</section>
+
+<footer>
+  Respuestas a la guía de la revisión: <a href="guia-de-revision.md">guia-de-revision.md</a>.
+  Detalle y alternativas descartadas: <a href="README.md">README de arquitectura</a> y ADR
+  <a href="adr/0007-plataforma-typescript-expo-y-supabase.md">0007</a> ·
+  <a href="adr/0008-region-de-datos-y-ley-18331.md">0008</a> ·
+  <a href="adr/0009-claude-por-la-api-de-anthropic.md">0009</a> ·
+  <a href="adr/0010-recuperacion-sin-indice-vectorial-en-el-poc.md">0010</a> ·
+  <a href="adr/0011-transcripcion-de-audio.md">0011</a> ·
+  <a href="adr/0012-whatsapp-con-la-cloud-api-de-meta.md">0012</a> ·
+  <a href="adr/0013-repositorio-y-trabajo-con-agentes.md">0013</a>.
+  Nido · Proyecto final de Ingeniería en Sistemas, Universidad ORT Uruguay.
+</footer>
+
+</main>
+</body>
+</html>
