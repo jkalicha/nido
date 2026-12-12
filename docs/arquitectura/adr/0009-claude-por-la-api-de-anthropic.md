@@ -54,5 +54,5 @@ Son estimaciones con los precios publicados (Opus 5.5: USD 4 por millón de toke
 
 - **Más fácil:** una sola relación con un proveedor; el procesamiento y el guardado quedan en EE. UU., como pide ADR-0008.
 - **Más difícil:** dependemos de Anthropic. La contingencia de R5 sigue en pie: apagar el asistente y seguir con la búsqueda simple.
-- **A vigilar:** el costo por familia activa y el acierto de la extracción. Si el costo pasa el presupuesto, el equipo decide si prueba un modelo más barato con el set de evaluación.
+- **A vigilar:** el costo por familia activa y el acierto de la extracción. Si el costo pasa el presupuesto, el equipo decide si prueba un modelo más barato con el set de evaluación. Según su tarjeta del sistema (§ 6.5.1), Opus 5.5 sigue más que Opus 5 las instrucciones escondidas en texto pegado: los mensajes pegados y las transcripciones se limpian de caracteres invisibles y se prueban en la batería ([guía de la revisión § 5.1](../guia-de-revision.md#51--modelos)).
 - **Cómo se verifica:** un set de evaluación con al menos 50 recetas y estudios **ficticios** y 50 preguntas con su respuesta esperada. Corre en CI cada vez que cambia un prompt ([ADR-0013](0013-repositorio-y-trabajo-con-agentes.md)).

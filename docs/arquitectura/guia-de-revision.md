@@ -155,7 +155,7 @@ Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión 
 
 **Modelos locales: no, por ahora.** El equipo no puede operar GPUs con tres personas y 15 horas por semana; a la escala del piloto, una GPU encendida todo el mes cuesta más que la API; y el acierto en recetas manuscritas y en español rioplatense es el riesgo principal de la extracción (QS5). Se reconsidera si cambia el costo o la regulación.
 
-**Tarjeta del modelo.** La [tarjeta del sistema de Claude Opus 5.5](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) (Anthropic, septiembre de 2026) y la [ficha del modelo](https://platform.claude.com/docs/en/models/opus-5-5/overview). De la ficha tomamos:
+**Tarjeta del modelo.** La [tarjeta del sistema de Claude Opus 5.5](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) (Anthropic, 22/09/2026) y la [ficha del modelo](https://platform.claude.com/docs/en/models/opus-5-5/overview). De la ficha tomamos:
 
 - **Publicado el 22/09/2026**, con conocimiento hasta junio de 2026. Para Nido no importa: el modelo responde con los datos de la familia, no con lo que sabe.
 - **Ventana de contexto de un millón de tokens** y salida de hasta 128.000: permite pasarle al modelo los datos de una familia enteros (ADR-0010).
@@ -163,7 +163,15 @@ Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión 
 - **Razonamiento adaptativo y esfuerzo configurable** (por defecto, medio): el esfuerzo se fija en cada llamada (§ 5.2).
 - Los precios (tabla de arriba) y la política de datos de la API (ADR-0009).
 
-Falta leer de la tarjeta del sistema lo que dice sobre alucinación, resistencia a la inyección de instrucciones y consejo médico, y contrastarlo con la batería de seguridad (queda abierto). La tarjeta del proveedor de transcripción se agrega cuando se elija (ADR-0011).
+De la tarjeta del sistema (230 páginas) tomamos lo que afecta a Nido; entre paréntesis, la sección de la tarjeta:
+
+- **Texto pegado (§ 6.5.1): es lo que más nos importa.** Opus 5.5 tiende más que Opus 5 a seguir instrucciones escondidas en un texto que el usuario pega en su mensaje, incluso si están escritas con caracteres invisibles. La versión publicada lo hizo en cerca del 2 % de los intentos con el esfuerzo por defecto, y en el 7,4 % con el esfuerzo máximo. Con caracteres invisibles, lo hizo en 2 de 68 intentos (esfuerzo por defecto). Cuando la misma instrucción llegó como resultado de una herramienta, no la siguió nunca (0 de 105). En Nido, los mensajes que se pegan y las transcripciones son justo ese caso. Por eso a ese texto se le quitan los caracteres invisibles y va marcado como contenido de terceros (§ 5.2), la batería prueba instrucciones invisibles y el esfuerzo de la extracción no se sube sin correrla. Además, el modelo no tiene herramientas ni guarda nada sin confirmación (§ 5.5, ADR-0004): lo peor que logra una inyección es una propuesta equivocada, que una persona ve antes de guardarla.
+- **Inyección en agentes (§ 5.2):** en todas las evaluaciones que publica, Opus 5.5 iguala o mejora a Opus 5.
+- **Alucinación (§ 6.5.4):** respondiendo sin fuentes, tiene el mejor puntaje neto de los modelos Claude (0,58 en AA-Omniscience) y da menos respuestas incorrectas que Opus 5 y Sonnet 5. Pero cuando el usuario insiste, se contradice algo más que ellos (MASK). Nido responde con los registros de la familia y con citas, y si no hay fuente dice «no lo encontré» (§ 5.2). El set de evaluación suma preguntas que insisten en algo que no está en los registros (SEC-06).
+- **Salud (§ 8.15):** 68,1 % en HealthBench y 77,1 % en HealthBench Professional; Sonnet 5 saca 59,2 % y 62,4 %. Esas pruebas miden qué tan bien responde sobre salud, no si se abstiene de aconsejar. La guarda de no dar consejo médico (QS4) la pone Nido y la prueba la batería.
+- **Idiomas (§ 8.16):** 94,3 % en promedio en los 42 idiomas de Global MMLU; Sonnet 5 saca 89,2 %. La tarjeta no informa el español por separado ni la lectura de letra manuscrita, así que el acierto en recetas uruguayas lo mide nuestro set (QS5).
+
+La tarjeta compara con Sonnet 5, no con Sonnet 5.5, así que no reemplaza la prueba con el set de evaluación de la que depende pasar a un modelo más barato. La tarjeta del proveedor de transcripción se agrega cuando se elija (ADR-0011).
 
 ### 5.2 · Técnicas para mejorar la precisión y el alineamiento
 
@@ -174,7 +182,7 @@ Falta leer de la tarjeta del sistema lo que dice sobre alucinación, resistencia
 | **Citas** (bloques `search_result` con citas activadas) | Asistente | Cada afirmación muestra su fuente en la app (QS4) |
 | **Salida estructurada** con un esquema (`output_config.format`) | Extracción y acciones que propone el asistente | Campos fijos (medicamento, dosis, frecuencia, fechas); lo ilegible queda marcado como ilegible, nunca se inventa (RNF-CLI-04). Las acciones propuestas llegan como datos para que la persona las confirme, nunca como órdenes (§ 5.5) |
 | **Guardas clínicas**: reglas en el prompt y revisión de la respuesta antes de mostrarla | Asistente | Si la respuesta opina sobre un tratamiento, se reemplaza por el texto fijo de RF-ASI-03 (QS4) |
-| **Datos separados de las instrucciones** | Asistente | Lo recuperado va delimitado y marcado como no confiable, contra la inyección indirecta (QS3) |
+| **Datos separados de las instrucciones**, sin caracteres invisibles | Asistente y extracción | Lo recuperado, lo pegado y lo transcrito va delimitado y marcado como contenido de terceros, y antes se le quitan los caracteres invisibles. Protege contra la inyección indirecta y la que viene en texto pegado (QS3; tarjeta del sistema, § 6.5.1) |
 | **Una persona en el bucle** | Extracción y acciones | Nada se guarda ni se ejecuta sin la confirmación de alguien de la familia (ADR-0004) |
 | **Datos enriquecidos al extraer** | Extracción | Se guarda el nombre comercial, el principio activo y para qué sirve, porque la búsqueda por palabras no entiende sinónimos (ADR-0010) |
 | **Esfuerzo explícito** en cada llamada (`output_config.effort`) | Ambos | Ajustar el acierto contra el costo con el set de evaluación |
@@ -316,6 +324,6 @@ Las vistas siguen las familias de Views and Beyond. Los diagramas no usan UML: s
 - La validación legal del checklist de la Ley 18.331 (ADR-0008).
 - Puntuar con la matriz de ADR-0005 las elecciones de ADR-0008, ADR-0009 y ADR-0010; hoy solo ADR-0007 tiene puntaje.
 - Armar el set de evaluación, fijar las metas que dependen de su línea de base (§ 5.10) y elegir la herramienta de la batería (promptfoo o garak).
-- Revisar la batería de seguridad contra el OWASP Top 10 para LLM 2026, y contra lo que la tarjeta del sistema de Claude Opus 5.5 dice sobre alucinación, inyección y consejo médico.
+- Revisar la batería de seguridad contra el OWASP Top 10 para LLM 2026, y sumarle los casos que salen de la tarjeta del sistema: instrucciones invisibles en texto pegado y usuarios que insisten (§ 5.1).
 - Elegir el proveedor de transcripción con la prueba de 20 audios.
 - Confirmar en la fuente oficial que Anthropic y Supabase no están en el Data Privacy Framework, la tarifa de Meta para Uruguay y los límites actuales de las Edge Functions de Supabase ([README](README.md#pendiente-de-verificar-antes-de-la-etapa-1-del-piloto)).
