@@ -3,7 +3,7 @@
 - **Estado:** Propuesta. La parte legal la tiene que validar un asesor antes del piloto con datos reales
 - **Fecha:** 11/12/2026
 - **Responsable:** Juan
-- **Relacionado:** [ADR-0005](0005-criterios-para-elegir-tecnologias.md), [ADR-0007](0007-plataforma-typescript-expo-y-supabase.md), [consentimiento](https://github.com/JuanCortabarria/VaPrototipo_Nido/blob/main/docs/tesis/10-consentimiento.md) (modelo C), RNF-PRI-03 a 05, riesgo R8
+- **Relacionado:** [ADR-0005](0005-criterios-para-elegir-tecnologias.md), [ADR-0007](0007-plataforma-typescript-expo-y-supabase.md), [consentimiento](https://github.com/JuanCortabarria/VaPrototipo_Nido/blob/main/docs/tesis/10-consentimiento.md) (modelo C), RNF-PRI-02 (excepción del punto 8), RNF-PRI-03 a 05, [ADR-0012](0012-whatsapp-con-la-cloud-api-de-meta.md), riesgo R8
 
 ## Contexto
 

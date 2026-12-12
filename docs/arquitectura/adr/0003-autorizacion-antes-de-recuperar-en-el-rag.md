@@ -24,3 +24,4 @@ Opción 3. La identidad sale de la sesión, nunca del texto de la pregunta. El s
 - Ningún fragmento no autorizado llega al modelo: se verifica con SEC-03 y SEC-10 (meta: 0).
 - El motor de índice elegido tiene que soportar filtros por metadatos en la búsqueda (criterio de ADR-0005).
 - Hay que probar la latencia del filtro con familias grandes en el POC.
+- **Actualizado el 12/12:** [ADR-0010](0010-recuperacion-sin-indice-vectorial-en-el-poc.md) reemplaza el mecanismo de la opción 3: en el POC no hay índice, y el filtro lo aplica RLS en la consulta de recuperación. El principio de esta decisión sigue: la identidad sale de la sesión y la autorización va antes de recuperar.

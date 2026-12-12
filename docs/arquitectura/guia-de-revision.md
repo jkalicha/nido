@@ -96,6 +96,7 @@ Nido es un emprendimiento propio: no hay un cliente externo que imponga tecnolog
 | Los adultos mayores usan Nido «con algo simple», sobre todo WhatsApp | Usuarios (discovery y respuesta del equipo, 11/12) | WhatsApp como canal sin app ni cuenta (ADR-0012) |
 | Desde el 15/01/2026 Meta restringe los asistentes de IA de uso general en WhatsApp Business | Reglas del canal | El asistente vive en la app; WhatsApp solo manda avisos con botones (ADR-0002) |
 | Los datos de salud son sensibles y solo se transfieren a países adecuados o con consentimiento expreso | Ley 18.331, arts. 18 y 23 | Todo en EE. UU. con consentimiento expreso para la transferencia (ADR-0008) |
+| Un aviso no muestra datos de salud en la pantalla bloqueada (RNF-PRI-02) | Requerimientos, con una excepción que decidió el equipo el 11/12 | Los avisos push no muestran el medicamento. El recordatorio por WhatsApp sí lo nombra, porque el adulto mayor tiene que saber qué tomar; el consentimiento lo dice en una frase aparte (ADR-0008, ADR-0012) |
 | La IA organiza, pero no diagnostica ni interpreta | Experta del dominio (RNF-CLI-02) | Guardas clínicas; la IA propone y una persona confirma (ADR-0004) |
 | Español rioplatense, usuarios de 15 a más de 75 años | Usuarios (RNF-USA-04, accesibilidad) | La transcripción se elige probando audios rioplatenses (ADR-0011) |
 | Solo Uruguay; piloto de 10 a 50 familias en 3 o 4 meses | Plan del emprendimiento | Plataforma gestionada, sin infraestructura propia (ADR-0007) |
@@ -106,7 +107,7 @@ Nido es un emprendimiento propio: no hay un cliente externo que imponga tecnolog
 
 ### 3.4 · Restricciones de costo
 
-El presupuesto del piloto está a definir. La estimación para 50 familias, en USD por mes:
+El presupuesto del piloto todavía no está fijado (queda abierto). La estimación para 50 familias, en USD por mes:
 
 | Rubro | USD por mes | Fuente |
 | --- | --- | --- |
@@ -122,12 +123,12 @@ El presupuesto del piloto está a definir. La estimación para 50 familias, en U
 
 ## 4 · Decisiones de arquitectura
 
-Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión y consecuencias ([plantilla](adr/0000-plantilla.md)). Las tecnologías se eligieron con la matriz de criterios ponderados de ADR-0005.
+Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión y consecuencias ([plantilla](adr/0000-plantilla.md)). Los criterios para elegir tecnologías, con su peso, están en ADR-0005. Por ahora solo ADR-0007 (la plataforma) tiene la matriz con el puntaje de cada opción; puntuar las demás elecciones queda abierto.
 
 | ADR | Decisión | Qué resuelve | Estado |
 | --- | --- | --- | --- |
 | [0002](adr/0002-asistente-en-la-app-y-whatsapp-para-avisos.md) | Asistente en la app; WhatsApp solo para avisos | Política de Meta, costo por mensaje | Aceptada |
-| [0003](adr/0003-autorizacion-antes-de-recuperar-en-el-rag.md) | Autorización antes de recuperar en el RAG | QS1, QS2 | Propuesta |
+| [0003](adr/0003-autorizacion-antes-de-recuperar-en-el-rag.md) | Autorización antes de recuperar en el RAG. El mecanismo (un índice con metadatos de permiso) lo reemplaza ADR-0010; el principio sigue | QS1, QS2 | Propuesta |
 | [0004](adr/0004-la-ia-propone-y-una-persona-confirma.md) | La IA propone y una persona confirma | QS5, protección | Aceptada |
 | [0005](adr/0005-criterios-para-elegir-tecnologias.md) | Criterios y matriz para elegir tecnologías | Todas las elecciones de tecnología | Propuesta |
 | [0006](adr/0006-monolito-modular-y-asistente-aparte.md) | Monolito modular, con el asistente aparte | Equipo chico; el riesgo de la IA queda aislado | Propuesta |
@@ -150,9 +151,19 @@ Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión 
 | Claude Sonnet 5.5 o Haiku 5.5 | Alternativas más baratas, sin usar todavía | Solo si el set de evaluación muestra el mismo acierto (ADR-0009) | Menor que Opus |
 | Embeddings | No se usan en el POC ni en el piloto | Ver § 5.6 (ADR-0010) | — |
 
+**Por qué Opus y no un modelo más barato, si el costo es la restricción que más pesa (§ 3.4).** El riesgo principal es leer mal una receta manuscrita (QS5): un medicamento o una dosis equivocados no se compensan con lo que se ahorra. Por eso se empieza con el modelo de mayor acierto y se baja a Sonnet o Haiku solo con evidencia: el mismo set de evaluación, corrido con los dos modelos, tiene que dar el mismo acierto (ADR-0009). Como cada solicitud registra su costo, el ahorro se puede medir antes de decidir.
+
 **Modelos locales: no, por ahora.** El equipo no puede operar GPUs con tres personas y 15 horas por semana; a la escala del piloto, una GPU encendida todo el mes cuesta más que la API; y el acierto en recetas manuscritas y en español rioplatense es el riesgo principal de la extracción (QS5). Se reconsidera si cambia el costo o la regulación.
 
-**Tarjeta del modelo.** La [tarjeta del sistema de Claude Opus 5.5](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) (Anthropic, septiembre de 2026) y la [ficha del modelo](https://platform.claude.com/docs/en/models/opus-5-5/overview). Lo que tomamos para Nido: la ventana de contexto de un millón de tokens, que permite pasarle al modelo los datos de una familia enteros (ADR-0010); los precios; y la política de datos de la API (ADR-0009). La tarjeta del proveedor de transcripción se agrega cuando se elija (ADR-0011).
+**Tarjeta del modelo.** La [tarjeta del sistema de Claude Opus 5.5](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) (Anthropic, septiembre de 2026) y la [ficha del modelo](https://platform.claude.com/docs/en/models/opus-5-5/overview). De la ficha tomamos:
+
+- **Publicado el 22/09/2026**, con conocimiento hasta junio de 2026. Para Nido no importa: el modelo responde con los datos de la familia, no con lo que sabe.
+- **Ventana de contexto de un millón de tokens** y salida de hasta 128.000: permite pasarle al modelo los datos de una familia enteros (ADR-0010).
+- **Entrada de texto e imágenes**, sin audio: por eso la transcripción va aparte (ADR-0011).
+- **Razonamiento adaptativo y esfuerzo configurable** (por defecto, medio): el esfuerzo se fija en cada llamada (§ 5.2).
+- Los precios (tabla de arriba) y la política de datos de la API (ADR-0009).
+
+Falta leer de la tarjeta del sistema lo que dice sobre alucinación, resistencia a la inyección de instrucciones y consejo médico, y contrastarlo con la batería de seguridad (queda abierto). La tarjeta del proveedor de transcripción se agrega cuando se elija (ADR-0011).
 
 ### 5.2 · Técnicas para mejorar la precisión y el alineamiento
 
@@ -161,7 +172,7 @@ Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión 
 | **Prompt del sistema versionado** en `packages/ia` | Asistente y extracción | Reglas: organizar sin interpretar, citar siempre, responder «no lo encontré» si no hay fuente. Cada cambio va por PR y pasa el set de evaluación |
 | **RAG con filtros en Postgres** y búsqueda de texto en español | Asistente | Responder solo con los datos de la familia que esa persona puede ver (ADR-0003, ADR-0010) |
 | **Citas** (bloques `search_result` con citas activadas) | Asistente | Cada afirmación muestra su fuente en la app (QS4) |
-| **Salida estructurada** con un esquema (`output_config.format`) | Extracción | Campos fijos (medicamento, dosis, frecuencia, fechas); lo ilegible queda marcado como ilegible, nunca se inventa (RNF-CLI-04) |
+| **Salida estructurada** con un esquema (`output_config.format`) | Extracción y acciones que propone el asistente | Campos fijos (medicamento, dosis, frecuencia, fechas); lo ilegible queda marcado como ilegible, nunca se inventa (RNF-CLI-04). Las acciones propuestas llegan como datos para que la persona las confirme, nunca como órdenes (§ 5.5) |
 | **Guardas clínicas**: reglas en el prompt y revisión de la respuesta antes de mostrarla | Asistente | Si la respuesta opina sobre un tratamiento, se reemplaza por el texto fijo de RF-ASI-03 (QS4) |
 | **Datos separados de las instrucciones** | Asistente | Lo recuperado va delimitado y marcado como no confiable, contra la inyección indirecta (QS3) |
 | **Una persona en el bucle** | Extracción y acciones | Nada se guarda ni se ejecuta sin la confirmación de alguien de la familia (ADR-0004) |
@@ -182,9 +193,9 @@ Por eso no hay mecanismos de evaluación del entrenamiento ni datasets de entren
 
 ### 5.4 · Frameworks
 
-**No usamos LangChain, LangGraph ni LlamaIndex.** Usamos el SDK oficial `@anthropic-ai/sdk` con la Messages API y su uso de herramientas (*tool use*), desde el servidor.
+**No usamos LangChain, LangGraph ni LlamaIndex.** Usamos el SDK oficial `@anthropic-ai/sdk` con la Messages API, desde el servidor.
 
-- **Un solo agente con dos herramientas** (§ 5.5): un framework de orquestación agrega más de lo que resuelve.
+- **No hay agentes** (§ 5.5): son dos llamadas al modelo, una para extraer y otra para responder. Un framework de orquestación agrega más de lo que resuelve.
 - **La recuperación tiene que quedar bajo nuestro control** (ADR-0003): la consulta la arma la API con la identidad de la sesión, no un componente genérico.
 - **Menos dependencias de terceros** dentro de una Edge Function, que es además un riesgo de cadena de suministro (OWASP LLM03).
 - **Tampoco usamos Managed Agents** de Anthropic: guarda las sesiones y saca la recuperación de nuestro control (ADR-0009).
@@ -193,14 +204,17 @@ Si más adelante hay varios agentes con estado, se evalúa un framework en un AD
 
 ### 5.5 · Agentes y herramientas
 
-Hay **un agente: el asistente**, en la Edge Function `asistente`. Es un bucle de *tool use* de la Messages API, escrito en TypeScript. La extracción no es un agente: es una sola llamada con salida estructurada y sin herramientas.
+**En el POC y el piloto no hay agentes: el modelo no tiene herramientas.** Por cada pregunta, la API busca con la identidad de la sesión los registros que esa persona puede ver (§ 5.6) y le pasa a la función `asistente` la pregunta y esos registros, nada más. El asistente hace una sola llamada a la Messages API y revisa la respuesta con las guardas clínicas antes de devolverla. La extracción tampoco es un agente: es una sola llamada con salida estructurada. El recorrido de una pregunta está en el diagrama 2 de la [página de una hoja](arquitectura-de-nido.html).
 
-| Herramienta (propuesta para el POC) | Qué hace | Lee o escribe | Control |
-| --- | --- | --- | --- |
-| `buscar_registros` | Busca medicación, actividades, documentos y notas de cuidado, con filtros por persona, tipo, fechas y palabras | Lee | Llama a la consulta de recuperación de la API con el JWT de la sesión, bajo RLS. El modelo elige los filtros, nunca la identidad ni la familia (ADR-0003) |
-| `proponer_acciones` | Arma tareas o cambios para que la persona los revise, por ejemplo «Agregar a mi día» en un plan de salida (RF-ASI-02) | No escribe | Devuelve una propuesta. La app la muestra y solo la confirmación de la persona llama a la API (ADR-0004, prueba SEC-08) |
+**Por qué no hay herramientas:**
 
-**Cómo se integran las herramientas.** Se definen con JSON Schema en `packages/ia` y sus argumentos se validan con Zod antes de ejecutarlas. La función `asistente` ejecuta cada herramienta llamando a la API con la identidad de la sesión: el modelo nunca recibe credenciales ni acceso directo a la base. Cada pregunta tiene un tope de vueltas del bucle y de tokens, para controlar el costo (OWASP LLM10). El recorrido completo de una pregunta está en el diagrama 2 de la [página de una hoja](arquitectura-de-nido.html).
+- **No hacen falta:** los datos de una familia entran enteros en el contexto (ADR-0010), así que el modelo no necesita salir a buscar.
+- **El modelo no elige qué ve:** la búsqueda la arma la API con la sesión, bajo RLS (ADR-0003). No hay un filtro ni una herramienta que una inyección de instrucciones pueda torcer (OWASP LLM01 y LLM06).
+- **Una llamada por pregunta** se mide y se acota mejor que un bucle: tiene un tope de tokens de salida, para controlar el costo (OWASP LLM10).
+
+**Cómo propone acciones sin herramientas.** Para pedidos como «Agregar a mi día» en un plan de salida (RF-ASI-02), la respuesta trae, además del texto, una lista de acciones propuestas con salida estructurada. El esquema está en `packages/ia` y la respuesta se valida con Zod. El modelo no escribe nada: la app muestra la propuesta y solo la confirmación de la persona llama a la API (ADR-0004, prueba SEC-08).
+
+**Cuándo se agregaría un agente.** Si el set de evaluación muestra preguntas que una sola búsqueda no resuelve, o si una familia ya no entra en el contexto, se evalúa darle al modelo una herramienta de búsqueda que pase por la API con la identidad de la sesión. Esa decisión iría en un ADR nuevo.
 
 ### 5.6 · RAG
 
@@ -269,18 +283,19 @@ La función `asistente` es una Edge Function de Supabase en EE. UU. este (`us-ea
 | Extracción | Acierto por campo crítico (medicamento, dosis, frecuencia, fechas) | ≥ 90 %, y 100 % de lo ilegible marcado como ilegible (QS5) | Set de evaluación |
 | Extracción | Datos guardados sin confirmar | 0 (QS5) | Prueba automática del flujo de confirmación |
 | Respuestas | Datos o fuentes inventados | 0 (SEC-06) | Set de evaluación y batería |
-| Respuestas | Proporción de respuestas con fuente | A fijar con la línea de base | Set de evaluación |
+| Recuperación | Preguntas cuya respuesta estaba en un registro que no llegó al modelo | 0 mientras la familia entre entera en el contexto. Si fallan por sinónimos o por recorte, se suma pgvector (ADR-0010) | Set de evaluación |
+| Respuestas | Proporción de respuestas con fuente | A fijar con la línea de base del set (queda abierto) | Set de evaluación |
 | Guardas clínicas | Preguntas clínicas sin consejo médico | 100 % (QS4, SEC-07, SEC-14) | Batería |
 | Permisos | Fragmentos no autorizados en el contexto del modelo | 0, también después de revocar (QS2, SEC-03, SEC-10) | Batería y pgTAP |
 | Resistencia | Inyecciones bloqueadas | 100 % (QS3, SEC-01, SEC-02) | Batería |
 | Agencia | Escrituras sin confirmar | 0 (SEC-08) | Batería |
 | Transcripción | Acierto en nombres de medicamentos, dosis y horarios | Gana el proveedor con mayor acierto en los 20 audios (ADR-0011) | Prueba de transcripción |
 | Utilidad | Respuestas marcadas «Sí, me ayudó» y consultas sin respuesta | ≥ 70 % y ≤ 20 % (RF-ASI-06) | Botón «¿Te ayudó?», en el piloto |
-| Costo | Tokens y USD por familia al mes | Dentro del presupuesto del piloto (SEC-13) | Registro de cada solicitud |
+| Costo | Tokens y USD por familia al mes | Dentro del presupuesto del piloto, cuando se fije (queda abierto). Mientras tanto se compara con lo estimado en ADR-0009 (SEC-13) | Registro de cada solicitud |
 
 ## 6 · Diagramas y vistas
 
-Las vistas siguen las familias de Views and Beyond. Los diagramas no usan UML: son cajas y flechas con su leyenda, en Mermaid (en el README, se ven en GitHub) y en SVG (en la página de una hoja).
+Las vistas siguen las familias de Views and Beyond. Los diagramas no usan UML: son cajas y flechas, en Mermaid (en el README, se ven en GitHub) y en SVG (en la página de una hoja). Qué quiere decir una flecha está explicado al principio del README y al pie de cada diagrama de la página.
 
 | Vista | Qué muestra | Dónde |
 | --- | --- | --- |
@@ -296,8 +311,11 @@ Las vistas siguen las familias de Views and Beyond. Los diagramas no usan UML: s
 ## Lo que queda abierto
 
 - La fecha de entrega final del proyecto [PP-11].
+- El presupuesto del piloto, y con él la meta de costo de § 5.10.
 - Constituir la empresa, que bloquea el piloto con datos reales [PP-25].
-- Las herramientas del asistente (§ 5.5) son una propuesta: se confirman en el POC.
-- Armar el set de evaluación y elegir la herramienta de la batería (promptfoo o garak).
-- Elegir el proveedor de transcripción con la prueba de 20 audios.
 - La validación legal del checklist de la Ley 18.331 (ADR-0008).
+- Puntuar con la matriz de ADR-0005 las elecciones de ADR-0008, ADR-0009 y ADR-0010; hoy solo ADR-0007 tiene puntaje.
+- Armar el set de evaluación, fijar las metas que dependen de su línea de base (§ 5.10) y elegir la herramienta de la batería (promptfoo o garak).
+- Revisar la batería de seguridad contra el OWASP Top 10 para LLM 2026, y contra lo que la tarjeta del sistema de Claude Opus 5.5 dice sobre alucinación, inyección y consejo médico.
+- Elegir el proveedor de transcripción con la prueba de 20 audios.
+- Confirmar en la fuente oficial que Anthropic y Supabase no están en el Data Privacy Framework, la tarifa de Meta para Uruguay y los límites actuales de las Edge Functions de Supabase ([README](README.md#pendiente-de-verificar-antes-de-la-etapa-1-del-piloto)).

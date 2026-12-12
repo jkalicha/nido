@@ -3,7 +3,7 @@
 - **Estado:** Propuesta
 - **Fecha:** 11/12/2026
 - **Responsable:** Juan
-- **Relacionado:** [ADR-0002](0002-asistente-en-la-app-y-whatsapp-para-avisos.md), [ADR-0008](0008-region-de-datos-y-ley-18331.md), RF-AVI-01 a 05, QS9, riesgo R4
+- **Relacionado:** [ADR-0002](0002-asistente-en-la-app-y-whatsapp-para-avisos.md), [ADR-0008](0008-region-de-datos-y-ley-18331.md), RF-AVI-01 a 05, RF-COO-02, RNF-PRI-02 (excepción), QS9, riesgo R4
 
 ## Contexto
 

@@ -6,9 +6,9 @@
 <title>Nido · Cómo construir la arquitectura</title>
 <style>
   :root{
-    --tinta:#131A24; --accion:#16243A; --gris:#556070; --gris-claro:#98A2AE;
+    --tinta:#131A24; --accion:#16243A; --gris:#556070;
     --fondo:#F4F6F8; --linea:#E3E8EE; --blanco:#FFFFFF;
-    --ok:#1F6B43; --ok-fondo:#E3EFE7; --curso:#7A4A00; --curso-fondo:#FFF3D6;
+    --curso:#7A4A00; --curso-fondo:#FFF3D6;
     --falta:#C8322B; --falta-fondo:#FBE7E5; --info-fondo:#E9EEF5;
   }
   *{box-sizing:border-box}
@@ -22,7 +22,6 @@
     background:var(--curso-fondo);color:var(--curso);font-size:.85rem;font-weight:600}
   h2{font-size:1.3rem;color:var(--accion);margin:44px 0 10px}
   p{max-width:75ch}
-  .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:20px 22px}
   figure{margin:16px 0 0;background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:16px}
   figure svg{width:100%;height:auto;display:block}
   figcaption{color:var(--gris);font-size:.92rem;margin-top:10px;max-width:80ch}
@@ -159,7 +158,7 @@
       <path class="flecha" d="M522,402 V416"/>
       <text x="210" y="422" text-anchor="middle" class="rot">botones</text>
     </svg>
-    <figcaption>Las cuatro funciones leen y escriben en Postgres, donde cada tabla con datos de una familia tiene permisos por fila (RLS). La API y el asistente son despliegues separados: si el asistente falla o se apaga, el resto de Nido sigue funcionando.</figcaption>
+    <figcaption>Cada flecha va de quien inicia la comunicación a quien la recibe. La api, los recordatorios y el webhook leen y escriben en Postgres, donde cada tabla con datos de una familia tiene permisos por fila (RLS); para no cruzar el diagrama, solo se dibuja la flecha del webhook. El asistente no toca la base: recibe de la api solo los registros que la persona puede ver. La API y el asistente son despliegues separados: si el asistente falla o se apaga, el resto de Nido sigue funcionando.</figcaption>
   </figure>
 </section>
 
@@ -177,7 +176,6 @@
       <style>
         .cab{font:600 14px system-ui,-apple-system,Arial,sans-serif;fill:#fff}
         .m{font:13px system-ui,-apple-system,Arial,sans-serif;fill:#131A24}
-        .mn{font:700 12px system-ui,-apple-system,Arial,sans-serif;fill:#fff}
         .vida{stroke:#98A2AE;stroke-dasharray:4 4}
         .ida{stroke:#16243A;stroke-width:1.6;marker-end:url(#f2)}
         .vuelta{stroke:#16243A;stroke-width:1.6;stroke-dasharray:6 4;marker-end:url(#f2)}
@@ -228,7 +226,7 @@
       <line class="vuelta" x1="700" y1="438" x2="104" y2="438"/>
       <text x="112" y="430" class="m">«Enalapril 10 mg a las 20:00» · fuente: receta del 03/12</text>
     </svg>
-    <figcaption>El asistente no tiene acceso directo a la base: solo recibe lo que la API ya filtró. Las guardas clínicas revisan la respuesta antes de mostrarla; si la IA opina sobre un tratamiento, la respuesta se reemplaza por «consultalo con tu médico».</figcaption>
+    <figcaption>Las flechas llenas son pedidos y las punteadas, respuestas. El asistente no tiene acceso directo a la base ni herramientas para buscar: solo recibe lo que la API ya filtró. Las guardas clínicas revisan la respuesta antes de mostrarla; si la IA opina sobre un tratamiento, la respuesta se reemplaza por «consultalo con tu médico».</figcaption>
   </figure>
 </section>
 
@@ -267,19 +265,19 @@
       <rect x="600" y="14" width="250" height="150" rx="14" fill="#E3EFE7" stroke="#1F6B43"/>
       <text x="618" y="42" class="wa">💊 Hora de tu medicación</text>
       <text x="618" y="64" class="wa" font-weight="600">Enalapril 10 mg · 9:00</text>
-      <rect x="612" y="84" width="74" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
-      <text x="649" y="105" text-anchor="middle" class="bt">Tomada</text>
-      <rect x="690" y="84" width="76" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
-      <text x="728" y="105" text-anchor="middle" class="bt">Posponer</text>
-      <rect x="770" y="84" width="76" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
-      <text x="808" y="105" text-anchor="middle" class="bt">No puedo</text>
+      <rect x="608" y="84" width="74" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
+      <text x="645" y="105" text-anchor="middle" class="bt">Tomada</text>
+      <rect x="686" y="84" width="76" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
+      <text x="724" y="105" text-anchor="middle" class="bt">Posponer</text>
+      <rect x="766" y="84" width="76" height="32" rx="16" fill="#fff" stroke="#1F6B43"/>
+      <text x="804" y="105" text-anchor="middle" class="bt">No puedo</text>
       <text x="618" y="148" class="s3">lo ve el adulto mayor</text>
 
       <!-- vuelta -->
       <path class="f3" d="M725,164 V200 H546"/>
       <rect x="390" y="180" width="150" height="62" rx="8" fill="#16243A"/>
       <text x="465" y="206" text-anchor="middle" class="t3" fill="#fff" style="fill:#fff">webhook</text>
-      <text x="465" y="226" text-anchor="middle" class="s3" style="fill:#CBD5E1">registra la toma</text>
+      <text x="465" y="226" text-anchor="middle" class="s3" style="fill:#CBD5E1">registra la respuesta</text>
       <path class="f3" d="M390,211 H354"/>
       <rect x="200" y="180" width="150" height="62" rx="8" fill="#FFF3D6" stroke="#7A4A00"/>
       <text x="275" y="206" text-anchor="middle" class="t3">¿Sin respuesta?</text>
@@ -396,6 +394,7 @@
     <li>Que un asesor legal valide el checklist de la Ley 18.331 (ADR-0008).</li>
     <li>Revisar la batería de seguridad contra el OWASP Top 10 para LLM 2026.</li>
     <li>Confirmar los límites actuales de las funciones de Supabase (las fuentes no coinciden).</li>
+    <li>La lista completa, con la fecha de entrega y el presupuesto del piloto, está en la <a href="guia-de-revision.md#lo-que-queda-abierto">guía de la revisión</a>.</li>
   </ul>
 </section>
 

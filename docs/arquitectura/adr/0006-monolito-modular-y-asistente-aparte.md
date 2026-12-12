@@ -15,7 +15,7 @@ En la reunión del 26/11 se mencionó una arquitectura de microservicios. El equ
 2. **Monolito modular único:** simple de operar; el asistente queda mezclado con el núcleo y sus fallas o costos afectan a todo.
 3. **Monolito modular para el núcleo** (calendario, tareas, medicación, permisos, avisos) **más el asistente como servicio aparte**, que solo recibe datos ya filtrados por la API.
 
-## Decisión propuesta
+## Decisión
 
 Opción 3. Los módulos del núcleo se separan por dominio dentro de un mismo despliegue; si un módulo necesita escalar o cambiar de ritmo, se extrae después.
 

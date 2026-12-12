@@ -3,7 +3,7 @@
 - **Estado:** Propuesta
 - **Fecha:** 11/12/2026
 - **Responsable:** Juan
-- **Relacionado:** [ADR-0003](0003-autorizacion-antes-de-recuperar-en-el-rag.md) (la complementa), [ADR-0009](0009-claude-por-la-api-de-anthropic.md), QS1, QS2, QS4, riesgo R5
+- **Relacionado:** [ADR-0003](0003-autorizacion-antes-de-recuperar-en-el-rag.md) (reemplaza el mecanismo de su opción 3; el principio sigue), [ADR-0009](0009-claude-por-la-api-de-anthropic.md), QS1, QS2, QS4, riesgo R5
 
 ## Contexto
 

@@ -9,7 +9,16 @@
 
 Todavía no elegimos tecnologías, a propósito: primero fijamos los criterios. Las decisiones abiertas son la nube y la región de los datos, el proveedor del modelo, el motor del índice vectorial y la tecnología de la app (móvil y web).
 
-## Criterios y pesos (propuestos, a acordar)
+## Opciones consideradas
+
+1. **Elegir cada tecnología por separado**, con la experiencia del equipo: es rápido, pero cada elección se justifica con una vara distinta y cuesta defenderla.
+2. **Fijar criterios con peso antes de comparar** y puntuar cada opción con ellos: lleva más trabajo, pero todas las elecciones se justifican igual y se ve qué pesó.
+
+## Decisión
+
+Opción 2, con los criterios y pesos que siguen.
+
+### Criterios y pesos (propuestos, a acordar)
 
 | Criterio | Peso | Qué se evalúa |
 | --- | --- | --- |
@@ -22,7 +31,7 @@ Todavía no elegimos tecnologías, a propósito: primero fijamos los criterios. 
 
 Cada opción se puntúa de 1 a 5 por criterio; gana el mayor puntaje ponderado, salvo que una opción no cumpla un criterio de datos de salud (eso la descarta).
 
-## Matriz (propuesta del 11/12)
+### Matriz (propuesta del 11/12)
 
 | Decisión | Opciones a comparar | Resultado |
 | --- | --- | --- |
@@ -33,4 +42,5 @@ Cada opción se puntúa de 1 a 5 por criterio; gana el mayor puntaje ponderado, 
 
 ## Consecuencias
 
-Cada fila de la matriz, al decidirse, genera su propio ADR con el puntaje.
+- Cada fila de la matriz, al decidirse, genera su propio ADR con el puntaje.
+- **Al 12/12:** solo [ADR-0007](0007-plataforma-typescript-expo-y-supabase.md) tiene el puntaje; puntuar las demás filas queda abierto.

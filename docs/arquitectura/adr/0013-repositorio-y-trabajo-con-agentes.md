@@ -17,7 +17,7 @@ El código del producto lo van a escribir agentes de IA, y el equipo lo revisa y
 
 ## Decisión
 
-Opción 1, en un **repositorio nuevo `nido`**. Este repositorio sigue con el prototipo y la documentación de la tesis.
+Opción 1, en un **repositorio nuevo `nido`** (este). El prototipo y la documentación de la tesis siguen en [VaPrototipo_Nido](https://github.com/JuanCortabarria/VaPrototipo_Nido).
 
 ```text
 nido/

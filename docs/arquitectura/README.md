@@ -1,6 +1,6 @@
 # Arquitectura
 
-Borrador para la revisión de arquitectura (con Gastón Mousqués; fecha a definir [PP-11]). **No es definitivo:** evoluciona con las versiones, como el resto del producto. Las vistas siguen el modelo C4 (Simon Brown): contexto, contenedores y despliegue, más una vista de módulos. Cubren las tres familias de Views and Beyond: módulos, componentes y conectores, y asignación. Los diagramas son código (Mermaid) y se versionan con el producto.
+Borrador para la revisión de arquitectura con Gastón Mousqués, el 16/12/2026. **No es definitivo:** evoluciona con las versiones, como el resto del producto. Las vistas siguen el modelo C4 (Simon Brown): contexto, contenedores y despliegue, más una vista de módulos. Cubren las tres familias de Views and Beyond: módulos, componentes y conectores, y asignación. Los diagramas son código (Mermaid) y se versionan con el producto. En todos, una flecha va de quien inicia la comunicación a quien la recibe, y su rótulo dice qué viaja; en la vista de módulos, la flecha quiere decir «usa».
 
 Las respuestas punto por punto a la guía de la revisión están en [guia-de-revision.md](guia-de-revision.md).
 
@@ -48,7 +48,7 @@ flowchart TB
         API["Edge Function api<br/>Hono, monolito modular<br/>calendario, tareas, medicación, permisos"]
         WHK["Edge Function whatsapp-webhook"]
         REC["Recordatorios<br/>pg_cron + Queues"]
-        ASI["Edge Function asistente<br/>orquestador, guardas clínicas, extracción"]
+        ASI["Edge Function asistente<br/>llamada al modelo, guardas clínicas, extracción"]
         DB[("Postgres con RLS<br/>datos, búsqueda de texto, auditoría")]
         OBJ[("Storage privado<br/>fotos y documentos")]
     end
@@ -60,8 +60,7 @@ flowchart TB
     APP --> API
     API --> DB
     API --> OBJ
-    API --> ASI
-    ASI -->|solo registros que la API autorizó| DB
+    API -->|pregunta + registros que la persona puede ver| ASI
     ASI --> LLM
     ASI --> STT
     REC --> DB
@@ -77,14 +76,14 @@ La regla central no cambia: **el asistente nunca decide permisos**. La consulta 
 
 ## Vista de módulos (propuesta del 12/12)
 
-Cómo se divide el código del monorepo ([ADR-0013](adr/0013-repositorio-y-trabajo-con-agentes.md)) y qué puede usar a qué. Una flecha llena quiere decir «usa»: el de origen importa al de destino. Las punteadas no son importaciones: `api` depende del esquema de las migraciones, y el asistente llama a la API por HTTP.
+Cómo se divide el código del monorepo ([ADR-0013](adr/0013-repositorio-y-trabajo-con-agentes.md)) y qué puede usar a qué. Una flecha llena quiere decir «usa»: el de origen importa al de destino. Las punteadas no son importaciones: `api` depende del esquema de las migraciones, y la API llama al asistente por HTTP.
 
 ```mermaid
 flowchart TB
     MOV["apps/movil<br/>Expo Router: Hoy, Calendario, Medicación,<br/>Documentos, Familia, Asistente"]
     subgraph FUN["supabase/functions"]
         API["api · monolito modular<br/>calendario y actividades · medicación · documentos<br/>familia y permisos · avisos · auditoría"]
-        ASI["asistente<br/>bucle del agente, herramientas, guardas clínicas, extracción"]
+        ASI["asistente<br/>llamada al modelo, guardas clínicas, extracción"]
         WHK["whatsapp-webhook"]
         REC["recordatorios"]
     end
@@ -98,7 +97,7 @@ flowchart TB
     WHK --> DOM
     REC --> DOM
     API -.->|usa el esquema| MIG
-    ASI -.->|solo a través de la API| API
+    API -.->|pregunta + registros, por HTTP| ASI
 ```
 
 - `packages/dominio` no depende de Supabase ni de Expo: si la API se muda a Node, el dominio no se reescribe ([ADR-0007](adr/0007-plataforma-typescript-expo-y-supabase.md)).
@@ -174,6 +173,8 @@ El rubro que más pesa es la IA. Si el presupuesto no alcanza, el equipo decide 
 - El checklist legal de [ADR-0008](adr/0008-region-de-datos-y-ley-18331.md), con un asesor; entre otras cosas, constituir la empresa.
 - Los límites actuales de las Edge Functions de Supabase (las fuentes no coinciden en el tiempo de CPU).
 
+La lista completa de lo que queda abierto, incluidas las decisiones, está en la [guía de la revisión](guia-de-revision.md#lo-que-queda-abierto).
+
 ## Decisiones (ADR)
 
 | ADR | Decisión | Estado |
@@ -181,17 +182,17 @@ El rubro que más pesa es la IA. Si el presupuesto no alcanza, el equipo decide 
 | [0000](adr/0000-plantilla.md) | Plantilla | — |
 | [0001](adr/0001-registrar-decisiones-en-adr.md) | Registrar las decisiones de arquitectura en ADR | Aceptada |
 | [0002](adr/0002-asistente-en-la-app-y-whatsapp-para-avisos.md) | Asistente en la app; WhatsApp solo para avisos | Aceptada (ratificada por el equipo el 07/12) |
-| [0003](adr/0003-autorizacion-antes-de-recuperar-en-el-rag.md) | Autorización antes de recuperar en el RAG | Propuesta |
+| [0003](adr/0003-autorizacion-antes-de-recuperar-en-el-rag.md) | Autorización antes de recuperar en el RAG | Propuesta (el mecanismo lo reemplaza ADR-0010) |
 | [0004](adr/0004-la-ia-propone-y-una-persona-confirma.md) | La IA propone y una persona confirma | Aceptada |
 | [0005](adr/0005-criterios-para-elegir-tecnologias.md) | Criterios y matriz para elegir tecnologías | Propuesta |
 | [0006](adr/0006-monolito-modular-y-asistente-aparte.md) | Monolito modular, con el asistente como servicio aparte | Propuesta |
 | [0007](adr/0007-plataforma-typescript-expo-y-supabase.md) | TypeScript de punta a punta, Expo para la app y Supabase como plataforma | Propuesta |
-| [0008](adr/0008-region-de-datos-y-ley-18331.md) | Datos en EE. UU., con consentimiento expreso para la transferencia | Propuesta (validación legal pendiente) |
+| [0008](adr/0008-region-de-datos-y-ley-18331.md) | Datos en Estados Unidos, con consentimiento expreso para la transferencia | Propuesta (validación legal pendiente) |
 | [0009](adr/0009-claude-por-la-api-de-anthropic.md) | Claude por la API de Anthropic para la extracción y el asistente | Propuesta |
-| [0010](adr/0010-recuperacion-sin-indice-vectorial-en-el-poc.md) | Recuperación con filtros en Postgres, sin índice vectorial en el POC | Propuesta |
-| [0011](adr/0011-transcripcion-de-audio.md) | Audios transcritos por un servicio externo, elegido con una prueba | Propuesta |
+| [0010](adr/0010-recuperacion-sin-indice-vectorial-en-el-poc.md) | Recuperación con filtros en Postgres y búsqueda de texto, sin índice vectorial en el POC | Propuesta |
+| [0011](adr/0011-transcripcion-de-audio.md) | Audios transcritos por un servicio externo, elegido con una prueba propia | Propuesta |
 | [0012](adr/0012-whatsapp-con-la-cloud-api-de-meta.md) | WhatsApp con la Cloud API de Meta, sin intermediarios | Propuesta |
-| [0013](adr/0013-repositorio-y-trabajo-con-agentes.md) | Monorepo con controles automáticos para trabajar con agentes de IA | Propuesta |
+| [0013](adr/0013-repositorio-y-trabajo-con-agentes.md) | Monorepo con controles automáticos, para que el código lo escriban agentes de IA | Propuesta |
 
 ## Trazabilidad requisito → componente → prueba
 

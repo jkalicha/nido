@@ -33,10 +33,10 @@ Opción 1, con estas reglas:
 | Esfuerzo | Se fija explícito en cada llamada (`output_config.effort`) y se ajusta con el set de evaluación |
 | Extracción | Salida estructurada (`output_config.format`) con un esquema. **El esquema nunca lleva datos de salud**: solo nombres de campos |
 | Respuestas | Los registros que la API autorizó se pasan como bloques `search_result` con citas activadas; la app muestra la cita junto a cada afirmación (QS4) |
-| Bucle del asistente | Messages API con herramientas propias (tool use), en la función `asistente`. **No usamos Managed Agents**: guarda las sesiones y saca la recuperación de nuestro control (ADR-0003) |
+| Llamada del asistente | Una llamada a la Messages API por pregunta, en la función `asistente`, con la pregunta y los registros que ya filtró la API. El modelo no tiene herramientas (decisión del 12/12, [guía de la revisión § 5.5](../guia-de-revision.md#55--agentes-y-herramientas)). **No usamos Managed Agents**: guarda las sesiones y saca la recuperación de nuestro control (ADR-0003) |
 | Funciones que no se usan con datos de salud | Files API, Batch, ejecución de código, message threads y herramientas web. Las imágenes se mandan dentro de la solicitud |
 | Rechazos | Se revisa `stop_reason` antes de leer la respuesta; si el modelo rechaza, la app ofrece seguir sin IA |
-| Costo | Caché de prompts para la parte fija (instrucciones y herramientas). Cada solicitud registra tokens y costo por familia |
+| Costo | Caché de prompts para la parte fija (instrucciones y esquemas). Cada solicitud registra tokens y costo por familia |
 
 Las guardas clínicas (no opinar, derivar al médico) van en el prompt del sistema y se prueban con la batería de seguridad (SEC-06, SEC-07, SEC-14).
 

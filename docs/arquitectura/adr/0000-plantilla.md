@@ -3,7 +3,7 @@
 - **Estado:** Propuesta | Aceptada | Reemplazada por ADR-XXXX | Descartada
 - **Fecha:** DD/MM/AAAA
 - **Responsable:** integrante
-- **Requerimientos y escenarios relacionados:** RF-…, RNF-…, QS…
+- **Relacionado:** RF-…, RNF-…, QS…, otros ADR y riesgos
 
 ## Contexto
 
