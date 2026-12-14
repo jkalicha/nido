@@ -172,6 +172,7 @@ El rubro que más pesa es la IA. Si el presupuesto no alcanza, el equipo decide 
 - La tarifa oficial de Meta para Uruguay y los límites de mensajes antes de verificar el negocio.
 - El checklist legal de [ADR-0008](adr/0008-region-de-datos-y-ley-18331.md), con un asesor; entre otras cosas, constituir la empresa.
 - Los límites actuales de las Edge Functions de Supabase (las fuentes no coinciden en el tiempo de CPU).
+- Que el plan Pro de Supabase guarde una copia diaria durante 7 días, y el precio de la recuperación a cualquier momento (PITR).
 
 La lista completa de lo que queda abierto, incluidas las decisiones, está en la [guía de la revisión](guia-de-revision.md#lo-que-queda-abierto).
 
@@ -193,14 +194,16 @@ La lista completa de lo que queda abierto, incluidas las decisiones, está en la
 | [0011](adr/0011-transcripcion-de-audio.md) | Audios transcritos por un servicio externo, elegido con una prueba propia | Propuesta |
 | [0012](adr/0012-whatsapp-con-la-cloud-api-de-meta.md) | WhatsApp con la Cloud API de Meta, sin intermediarios | Propuesta |
 | [0013](adr/0013-repositorio-y-trabajo-con-agentes.md) | Monorepo con controles automáticos, para que el código lo escriban agentes de IA | Propuesta |
+| [0014](adr/0014-integridad-ante-reintentos.md) | Integridad ante reintentos: idempotencia y aviso en la misma transacción | Propuesta |
 
 ## Trazabilidad requisito → componente → prueba
 
 | Requerimiento | Componente | Prueba |
 | --- | --- | --- |
-| RF-PER-02, RF-PER-07, RNF-PRI-01, RNF-PRI-03 | API del núcleo (permisos), políticas RLS y consulta de recuperación | QS1, QS2, SEC-03, SEC-04, SEC-10 |
-| RF-ASI-01, RF-ASI-03, RNF-CLI-02 | Servicio del asistente | QS4, SEC-06, SEC-07, SEC-14 |
+| RF-PER-02, RF-PER-07, RNF-PRI-01, RNF-PRI-03 | API del núcleo (permisos), políticas RLS y consulta de recuperación | QS1, QS2, SEC-03, SEC-04, SEC-09, SEC-10 |
+| RF-ASI-01, RF-ASI-03, RNF-CLI-02 | Servicio del asistente | QS4, SEC-02, SEC-06 |
 | RF-DOC-04, RNF-CLI-03, RNF-CLI-04 | Servicio del asistente (extracción) + API | QS5, SEC-05, SEC-08 |
-| RF-AVI-01 a 05 | Avisos y recordatorios, webhook de WhatsApp | QS9 |
+| RF-AVI-01 a 05, RF-MED-03, RF-MED-04 | Avisos y recordatorios, webhook de WhatsApp (ADR-0014) | QS9, SEC-11 |
+| RNF-PRI-02, RNF-PRI-06 | Logs, analítica y avisos push | SEC-14 |
 | RNF-TRA-01, RNF-TRA-02 | Auditoría | QS10 |
 | RF-HOY-01 | App + API | QS8 |

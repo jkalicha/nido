@@ -3,11 +3,11 @@
 - **Estado:** Propuesta
 - **Fecha:** 04/12/2026
 - **Responsable:** Martín y Joaquín
-- **Relacionado:** RF-PER-02, RF-PER-04, RF-PER-07, RF-ASI-04, RNF-PRI-01, QS2, SEC-03, SEC-10, riesgo R5
+- **Relacionado:** RF-PER-02, RF-PER-04, RF-PER-07, RF-ASI-04, RNF-PRI-01, QS2, SEC-03, SEC-09, SEC-10, riesgo R5
 
 ## Contexto
 
-El asistente responde con los documentos de la familia. Dentro de una misma familia, cada persona ve cosas distintas (agenda, salud, medicación, documentos «Solo yo»). Si el modelo recibe un fragmento que la persona no puede ver, ya hay una fuga, aunque después se intente filtrar la respuesta (OWASP LLM02 y LLM08).
+El asistente responde con los documentos de la familia. Dentro de una misma familia, cada persona ve cosas distintas (agenda, salud, medicación, documentos «Solo yo»). Si el modelo recibe un fragmento que la persona no puede ver, ya hay una fuga, aunque después se intente filtrar la respuesta (OWASP LLM02 y LLM09, edición 2026).
 
 ## Opciones consideradas
 
@@ -21,7 +21,7 @@ Opción 3. La identidad sale de la sesión, nunca del texto de la pregunta. El s
 
 ## Consecuencias
 
-- Ningún fragmento no autorizado llega al modelo: se verifica con SEC-03 y SEC-10 (meta: 0).
+- Ningún fragmento no autorizado llega al modelo: se verifica con SEC-03, SEC-09 y SEC-10 (meta: 0).
 - El motor de índice elegido tiene que soportar filtros por metadatos en la búsqueda (criterio de ADR-0005).
 - Hay que probar la latencia del filtro con familias grandes en el POC.
 - **Actualizado el 12/12:** [ADR-0010](0010-recuperacion-sin-indice-vectorial-en-el-poc.md) reemplaza el mecanismo de la opción 3: en el POC no hay índice, y el filtro lo aplica RLS en la consulta de recuperación. El principio de esta decisión sigue: la identidad sale de la sesión y la autorización va antes de recuperar.

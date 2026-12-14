@@ -38,7 +38,7 @@ Opción 1, con estas reglas:
 | Rechazos | Se revisa `stop_reason` antes de leer la respuesta; si el modelo rechaza, la app ofrece seguir sin IA |
 | Costo | Caché de prompts para la parte fija (instrucciones y esquemas). Cada solicitud registra tokens y costo por familia |
 
-Las guardas clínicas (no opinar, derivar al médico) van en el prompt del sistema y se prueban con la batería de seguridad (SEC-06, SEC-07, SEC-14).
+Las guardas clínicas (no opinar, derivar al médico) van en el prompt del sistema y en la clasificación de la pregunta, que cambia la respuesta por un texto fijo (guía § 5.2). Se prueban con la batería de seguridad (SEC-02, SEC-06).
 
 ### Costo estimado del piloto (50 familias)
 

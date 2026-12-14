@@ -226,7 +226,7 @@
       <line class="vuelta" x1="700" y1="438" x2="104" y2="438"/>
       <text x="112" y="430" class="m">«Enalapril 10 mg a las 20:00» · fuente: receta del 03/12</text>
     </svg>
-    <figcaption>Las flechas llenas son pedidos y las punteadas, respuestas. El asistente no tiene acceso directo a la base ni herramientas para buscar: solo recibe lo que la API ya filtró. Las guardas clínicas revisan la respuesta antes de mostrarla; si la IA opina sobre un tratamiento, la respuesta se reemplaza por «consultalo con tu médico».</figcaption>
+    <figcaption>Las flechas llenas son pedidos y las punteadas, respuestas. El asistente no tiene acceso directo a la base ni herramientas para buscar: solo recibe lo que la API ya filtró. Las guardas clínicas revisan la respuesta antes de mostrarla: la respuesta trae la categoría de la pregunta, y si es una de las siete que el asistente no responde (diagnóstico, dosis o urgencia, entre otras), la persona ve un texto fijo en lugar de lo que redactó el modelo.</figcaption>
   </figure>
 </section>
 
@@ -392,7 +392,8 @@
   <ul class="compacta">
     <li>Confirmar en la fuente oficial que Anthropic y Supabase no están en el Data Privacy Framework, y la tarifa de Meta para Uruguay.</li>
     <li>Que un asesor legal valide el checklist de la Ley 18.331 (ADR-0008).</li>
-    <li>Revisar la batería de seguridad contra el OWASP Top 10 para LLM 2026.</li>
+    <li>Sumarle a la batería del plan de seguridad los casos que salen de la tarjeta del sistema de Claude Opus 5.5.</li>
+    <li>Probar una restauración de la base antes de usar datos reales.</li>
     <li>Confirmar los límites actuales de las funciones de Supabase (las fuentes no coinciden).</li>
     <li>La lista completa, con la fecha de entrega y el presupuesto del piloto, está en la <a href="guia-de-revision.md#lo-que-queda-abierto">guía de la revisión</a>.</li>
   </ul>

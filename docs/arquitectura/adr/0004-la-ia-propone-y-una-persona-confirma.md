@@ -16,7 +16,7 @@ La IA lee fotos de indicaciones y recetas, y responde preguntas. Un dato mal ext
 
 ## Decisión
 
-Opción 2, para todo dato que la IA produce y para toda acción que escribe (crear, cambiar o borrar tareas). El asistente no tiene herramientas que escriban sin confirmación (OWASP LLM06).
+Opción 2, para todo dato que la IA produce y para toda acción que escribe (crear, cambiar o borrar tareas). El asistente no tiene herramientas que escriban sin confirmación (OWASP LLM03, edición 2026).
 
 ## Consecuencias
 

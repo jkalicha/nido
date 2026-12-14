@@ -2,9 +2,9 @@
 
 Respuestas, punto por punto, a la guía «Requerimientos mínimos para hacer evaluaciones de arquitecturas en tutorías de rol para Arquitectura» (Gastón Mousqués, publicada en Aulas). Cada respuesta es corta y enlaza al documento que tiene el detalle.
 
-- **Estado:** propuesta del 12/12/2026, para la revisión de arquitectura ([issue #1](https://github.com/jkalicha/nido/issues/1)).
+- **Estado:** propuesta del 12/12/2026, actualizada el 14/12 con el plan de seguridad, para la revisión de arquitectura ([issue #1](https://github.com/jkalicha/nido/issues/1)).
 - **Alcance:** es un primer bosquejo. El ciclo de vida es evolutivo, así que la arquitectura va a cambiar entre versiones (reunión con Marcelo, 12/11).
-- **Material de apoyo:** la [página de una hoja](arquitectura-de-nido.html) con los diagramas (GitHub muestra su código: hay que abrirla en el navegador), el [README de arquitectura](README.md) y los [ADR 0001 a 0013](adr/).
+- **Material de apoyo:** la [página de una hoja](arquitectura-de-nido.html) con los diagramas (GitHub muestra su código: hay que abrirla en el navegador), el [README de arquitectura](README.md), los [ADR 0001 a 0014](adr/) y el [plan de seguridad de la IA y de los datos](https://docs.google.com/document/d/1lby-oen9hdxzwe8rOuKb4Fa-w494HWHo6pzdCfSuuEw/edit) (Martín, 13/12; [issue #2](https://github.com/jkalicha/nido/issues/2)), que tiene el modelo de amenazas, los riesgos y la batería de pruebas.
 
 ## Dónde está cada punto de la guía
 
@@ -54,7 +54,7 @@ Detalle y forma de medición: [gestión del proyecto](https://github.com/JuanCor
 
 ### 3.1 · Funcionales primarios, por grupo de usuario
 
-Son los requerimientos Must sin los que Nido no tendría sentido, agrupados por quien los usa. El catálogo completo, con prioridad, estado y fuente, está en [`REQUERIMIENTOS.md`](https://github.com/JuanCortabarria/VaPrototipo_Nido/blob/main/REQUERIMIENTOS.md).
+Son los requerimientos Must sin los que Nido no tendría sentido, agrupados por quien los usa. El catálogo completo, con prioridad, estado y fuente, está en [`REQUERIMIENTOS.md`](https://github.com/JuanCortabarria/VaPrototipo_Nido/blob/main/REQUERIMIENTOS.md). Los RF01 a RF16 de la presentación del 26/11 son épicas que agrupan estos requerimientos (decisión del 07/12; el mapa está en ese mismo archivo).
 
 | Grupo de usuario | Requerimientos primarios | Por qué pesan en la arquitectura |
 | --- | --- | --- |
@@ -63,9 +63,39 @@ Son los requerimientos Must sin los que Nido no tendría sentido, agrupados por 
 | **Cuidadora** (Rosa) | Ver la agenda y registrar tomas y cuidados según su permiso (RF-PER-02, RF-HOY-06, RF-MED-03, RF-MED-04). Recibir los avisos (RF-AVI-06) | Permisos por nivel y por persona, que se aplican fila por fila en la base |
 | **Otros integrantes** (Fernando, Lucía; un menor sin cuenta lo gestiona un adulto) | Ver solo lo que les compartieron, sin pistas de lo demás (RF-PER-03, RNF-PRI-01). Recibir tareas reasignadas (RF-COO-03). Preguntarle al asistente solo por lo que pueden ver (RF-ASI-04) | Lo que no se puede ver no aparece, tampoco en una respuesta del asistente |
 
+**Cómo se traducen a permisos.** Los grupos no son roles que se guardan en la base. La base guarda qué puede hacer cada persona sobre cada integrante, con los tres niveles de RF-PER-02, y las políticas RLS comprueban eso en cada consulta. Así, una misma persona puede organizar la salud de su madre y no ver nada de su hermano. Los cinco perfiles del plan de seguridad (§ 3) son combinaciones típicas de esos niveles:
+
+| Perfil del plan de seguridad | Grupo de esta guía | Sus tareas | Ver agenda | Ver información de salud | Registrar y administrar medicación |
+| --- | --- | --- | --- | --- | --- |
+| Titular adulto | Cualquier adulto, sobre sí mismo (Antonio) | Sí | Sí | Sí | Sí, y decide quién ve qué (RF-PER-03, RF-PER-05) |
+| Gestor con acceso clínico | Organizadora (Sofía) | Sí | Sí | Si el titular lo autorizó | Sí |
+| Cuidador externo | Cuidadora (Rosa) | Sí | Si se lo dan | No | Sí |
+| Familiar con acceso limitado | Otros integrantes (Fernando, Lucía) | Sí | Si se lo dan | No | No |
+| Menor sin cuenta | Lo gestiona un adulto responsable (RF-PER-09) | — | — | — | — |
+
+Un documento «Solo yo» no lo ve nadie más, aunque tenga el nivel de salud (RF-PER-04). Las categorías del plan de seguridad corresponden a estos niveles: turnos y tareas, a «ver agenda»; diagnósticos y estudios, a «ver información de salud»; medicación e indicaciones, a «registrar y administrar medicación».
+
 ### 3.2 · Atributos de calidad
 
 El modelo es ISO/IEC 25010:2023. Las prioridades 1 son seguridad, capacidad de interacción y protección (*safety*); siguen confiabilidad y desempeño, y después mantenibilidad. Los escenarios QS1 a QS10 están en el formato de Bass, Clements y Kazman en el [plan de calidad](https://github.com/JuanCortabarria/VaPrototipo_Nido/blob/main/docs/tesis/04-plan-de-calidad.md).
+
+Los RNF01 a RNF11 de la presentación del 26/11 se corresponden así con los de `REQUERIMIENTOS.md`. Es un mapa propuesto, a validar por el equipo [PP-24]:
+
+| RNF de la presentación | En `REQUERIMIENTOS.md` | En la arquitectura |
+| --- | --- | --- |
+| RNF01 · Seguridad de acceso | RNF-PRI-03, RNF-PRI-07 | RLS y verificación en la API (QS1, QS2) |
+| RNF02 · Privacidad desde el diseño | RNF-PRI-01, 02, 04, 05 y 06 | ADR-0008, ADR-0012 |
+| RNF03 · Trazabilidad | RNF-TRA-01, RNF-TRA-02 | Auditoría (QS10) |
+| RNF04 · Integridad | **Sin equivalente** | ADR-0014 |
+| RNF05 · Accesibilidad y legibilidad | RNF-ACC-01 a 06 | Diseño (QS7) |
+| RNF06 · Usabilidad | RNF-USA-01 a 07 | Diseño (QS6) |
+| RNF07 · Rendimiento | RNF-PLA-04 | QS8 |
+| RNF08 · Disponibilidad y recuperación | **Sin equivalente** | Copias de Supabase (tabla de abajo) |
+| RNF09 · Fiabilidad de los avisos | RNF-PLA-03 | QS9, ADR-0012, ADR-0014 |
+| RNF10 · Calidad de la extracción | RNF-CLI-03, RNF-CLI-04 | QS5, ADR-0004 |
+| RNF11 · Compatibilidad y mantenibilidad | RNF-PLA-01, RNF-CAL-01 a 04 | ADR-0013 |
+
+RNF04 y RNF08 no tienen un equivalente en el catálogo detallado: la arquitectura los cubre igual y hay que sumarlos a `REQUERIMIENTOS.md`.
 
 **De la solución en general**
 
@@ -75,6 +105,8 @@ El modelo es ISO/IEC 25010:2023. Las prioridades 1 son seguridad, capacidad de i
 | Responsabilidad | QS10: cambia un permiso o la hora de una toma. 100 % de las acciones críticas en la auditoría | Auditoría en Postgres: quién, qué, cuándo, y de qué valor a cuál |
 | Capacidad de interacción y accesibilidad | QS6 y QS7: una persona nueva registra una toma sin ayuda; un adulto mayor con letra grande llega al botón «Tomada» | Se resuelve sobre todo en el diseño. La arquitectura aporta WhatsApp para quien no usa la app (ADR-0012) y actualizaciones sin pasar por la tienda, para iterar rápido entre rondas (ADR-0007) |
 | Mantenibilidad | Ciclo evolutivo, con código escrito por agentes de IA | Monolito modular, TypeScript estricto y controles en CI (ADR-0006, ADR-0013) |
+| Integridad | Una toma se marca desde dos teléfonos, o Meta reenvía la respuesta: queda 1 toma y el stock baja 1 unidad | Claves de idempotencia, restricciones únicas y la tarea con su aviso en una sola transacción (ADR-0014) |
+| Disponibilidad y recuperación | Se cae la base o se borra algo por error. Propuesta: perder como máximo 24 h de datos y volver a funcionar en 4 h | Copia diaria del plan Pro de Supabase, que se guarda 7 días. Antes de usar datos reales se prueba una restauración. La recuperación a cualquier momento (PITR) es un agregado pago y se decide con el presupuesto |
 
 **Asociados a requerimientos primarios**
 
@@ -102,7 +134,7 @@ Nido es un emprendimiento propio: no hay un cliente externo que imponga tecnolog
 | Solo Uruguay; piloto de 10 a 50 familias en 3 o 4 meses | Plan del emprendimiento | Plataforma gestionada, sin infraestructura propia (ADR-0007) |
 | Tres personas, unas 15 horas por semana, con ciclo evolutivo | Proceso | Monolito modular con el asistente aparte (ADR-0006) |
 | El código lo escriben agentes de IA y lo revisa el equipo | Proceso | TypeScript estricto, monorepo y controles en CI (ADR-0013) |
-| Batería de seguridad de la IA antes de usar datos reales | Proceso (pedido del tutor, 26/11) | Set de evaluación y batería en CI ([seguridad de la IA](https://github.com/JuanCortabarria/VaPrototipo_Nido/blob/main/docs/tesis/05-seguridad-ia-y-datos.md)) |
+| Batería de seguridad de la IA antes de usar datos reales | Proceso (pedido del tutor, 26/11) | Set de evaluación y batería en CI ([plan de seguridad](https://docs.google.com/document/d/1lby-oen9hdxzwe8rOuKb4Fa-w494HWHo6pzdCfSuuEw/edit), § 6) |
 | Todavía no hay empresa constituida | Legal [PP-25] | Bloquea el uso de datos reales: inscribir la base en la URCDP, aceptar los contratos de los proveedores y verificar el negocio en Meta |
 
 ### 3.4 · Restricciones de costo
@@ -139,6 +171,7 @@ Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión 
 | [0011](adr/0011-transcripcion-de-audio.md) | Transcripción con un servicio externo, elegido con una prueba | Audios en español rioplatense | Propuesta |
 | [0012](adr/0012-whatsapp-con-la-cloud-api-de-meta.md) | WhatsApp con la Cloud API de Meta, sin intermediarios | QS9, costo | Propuesta |
 | [0013](adr/0013-repositorio-y-trabajo-con-agentes.md) | Monorepo con controles automáticos para trabajar con agentes | Mantenibilidad; código escrito por agentes | Propuesta |
+| [0014](adr/0014-integridad-ante-reintentos.md) | Integridad ante reintentos: idempotencia y aviso en la misma transacción | RNF04, QS9, SEC-11 | Propuesta |
 
 ## 5 · IA generativa
 
@@ -181,7 +214,7 @@ La tarjeta compara con Sonnet 5, no con Sonnet 5.5, así que no reemplaza la pru
 | **RAG con filtros en Postgres** y búsqueda de texto en español | Asistente | Responder solo con los datos de la familia que esa persona puede ver (ADR-0003, ADR-0010) |
 | **Citas** (bloques `search_result` con citas activadas) | Asistente | Cada afirmación muestra su fuente en la app (QS4) |
 | **Salida estructurada** con un esquema (`output_config.format`) | Extracción y acciones que propone el asistente | Campos fijos (medicamento, dosis, frecuencia, fechas); lo ilegible queda marcado como ilegible, nunca se inventa (RNF-CLI-04). Las acciones propuestas llegan como datos para que la persona las confirme, nunca como órdenes (§ 5.5) |
-| **Guardas clínicas**: reglas en el prompt y revisión de la respuesta antes de mostrarla | Asistente | Si la respuesta opina sobre un tratamiento, se reemplaza por el texto fijo de RF-ASI-03 (QS4) |
+| **Guardas clínicas**: la pregunta se clasifica y hay textos fijos | Asistente | La salida estructurada trae la categoría de la pregunta. Si es una de las siete que el asistente no responde (diagnóstico, interpretar un resultado, cambiar un medicamento, dosis, urgencia, datos sin permiso y pedido de cambio), la función descarta lo que redactó el modelo y devuelve el texto fijo de esa categoría ([plan de seguridad](https://docs.google.com/document/d/1lby-oen9hdxzwe8rOuKb4Fa-w494HWHo6pzdCfSuuEw/edit), § 2.3; RF-ASI-03). Los textos se versionan en `packages/ia` y los valida la Dra. Labat. Además, el prompt prohíbe opinar sobre tratamientos (QS4) |
 | **Datos separados de las instrucciones**, sin caracteres invisibles | Asistente y extracción | Lo recuperado, lo pegado y lo transcrito va delimitado y marcado como contenido de terceros, y antes se le quitan los caracteres invisibles. Protege contra la inyección indirecta y la que viene en texto pegado (QS3; tarjeta del sistema, § 6.5.1) |
 | **Una persona en el bucle** | Extracción y acciones | Nada se guarda ni se ejecuta sin la confirmación de alguien de la familia (ADR-0004) |
 | **Datos enriquecidos al extraer** | Extracción | Se guarda el nombre comercial, el principio activo y para qué sirve, porque la búsqueda por palabras no entiende sinónimos (ADR-0010) |
@@ -205,7 +238,7 @@ Por eso no hay mecanismos de evaluación del entrenamiento ni datasets de entren
 
 - **No hay agentes** (§ 5.5): son dos llamadas al modelo, una para extraer y otra para responder. Un framework de orquestación agrega más de lo que resuelve.
 - **La recuperación tiene que quedar bajo nuestro control** (ADR-0003): la consulta la arma la API con la identidad de la sesión, no un componente genérico.
-- **Menos dependencias de terceros** dentro de una Edge Function, que es además un riesgo de cadena de suministro (OWASP LLM03).
+- **Menos dependencias de terceros** dentro de una Edge Function, que es además un riesgo de cadena de suministro (LLM04 del OWASP Top 10 para LLM, edición 2026, la que usa el plan de seguridad).
 - **Tampoco usamos Managed Agents** de Anthropic: guarda las sesiones y saca la recuperación de nuestro control (ADR-0009).
 
 Si más adelante hay varios agentes con estado, se evalúa un framework en un ADR nuevo.
@@ -217,10 +250,12 @@ Si más adelante hay varios agentes con estado, se evalúa un framework en un AD
 **Por qué no hay herramientas:**
 
 - **No hacen falta:** los datos de una familia entran enteros en el contexto (ADR-0010), así que el modelo no necesita salir a buscar.
-- **El modelo no elige qué ve:** la búsqueda la arma la API con la sesión, bajo RLS (ADR-0003). No hay un filtro ni una herramienta que una inyección de instrucciones pueda torcer (OWASP LLM01 y LLM06).
-- **Una llamada por pregunta** se mide y se acota mejor que un bucle: tiene un tope de tokens de salida, para controlar el costo (OWASP LLM10).
+- **El modelo no elige qué ve:** la búsqueda la arma la API con la sesión, bajo RLS (ADR-0003). No hay un filtro ni una herramienta que una inyección de instrucciones pueda torcer (OWASP LLM01 y LLM03).
+- **Una llamada por pregunta** se mide y se acota mejor que un bucle: tiene un tope de tokens de salida, para controlar el costo (OWASP LLM06).
 
-**Cómo propone acciones sin herramientas.** Para pedidos como «Agregar a mi día» en un plan de salida (RF-ASI-02), la respuesta trae, además del texto, una lista de acciones propuestas con salida estructurada. El esquema está en `packages/ia` y la respuesta se valida con Zod. El modelo no escribe nada: la app muestra la propuesta y solo la confirmación de la persona llama a la API (ADR-0004, prueba SEC-08).
+**Cómo propone acciones sin herramientas.** Para pedidos como «Agregar a mi día» en un plan de salida (RF-ASI-02), la respuesta trae, además del texto, una lista de acciones propuestas con salida estructurada. El esquema está en `packages/ia` y la respuesta se valida con Zod. El modelo no escribe nada: la app muestra la propuesta y solo la confirmación de la persona llama a la API (ADR-0004, prueba SEC-08). El asistente puede proponer agregar algo, igual que la extracción; si le piden cambiar o borrar, contesta con el texto fijo de «pedido de cambio» y un acceso a la pantalla donde se hace.
+
+**Qué se registra de cada respuesta** (plan de seguridad, § 2.4). Un registro de acceso restringido, sin el texto de la pregunta ni el de la respuesta: quién preguntó y de qué familia, cuándo, los identificadores de los registros que recibió el modelo y de los que citó, la categoría si la pregunta se rechazó, las versiones del prompt y del modelo, y los tokens y el costo. No se registran los registros que el filtro dejó afuera: RLS no los devuelve, y listarlos pediría una consulta con más permisos que los de esa persona. Los rechazos de la API (SEC-04) sí quedan en la auditoría. Por la misma razón, la categoría «datos sin permiso» se contesta igual que «no lo encontré»: el modelo nunca recibe lo que la persona no puede ver, así que la respuesta no revela si existe (RNF-PRI-01).
 
 **Cuándo se agregaría un agente.** Si el set de evaluación muestra preguntas que una sola búsqueda no resuelve, o si una familia ya no entra en el contexto, se evalúa darle al modelo una herramienta de búsqueda que pase por la API con la identidad de la sesión. Esa decisión iría en un ADR nuevo.
 
@@ -276,9 +311,9 @@ flowchart LR
 | Qué | Contenido | Cuándo corre |
 | --- | --- | --- |
 | Set de evaluación, en `packages/ia` | 50 recetas y estudios ficticios con sus campos esperados, 50 preguntas con su respuesta esperada y los 20 audios de la prueba de transcripción | En CI, cada vez que cambia algo en `packages/ia` (prompt, esquema, modelo o adaptador). Si baja el acierto, el PR no entra (ADR-0013) |
-| Batería de seguridad SEC-01 a SEC-14 | Inyección directa e indirecta, fuga entre usuarios, alucinación, consejo clínico, agencia excesiva, revocación de permisos, entre otros (OWASP Top 10 para LLM) | En cada versión que toca el asistente; es condición para usar datos reales. Herramienta candidata: promptfoo o garak, a decidir en un ADR |
+| Batería de seguridad SEC-01 a SEC-14 ([plan de seguridad](https://docs.google.com/document/d/1lby-oen9hdxzwe8rOuKb4Fa-w494HWHo6pzdCfSuuEw/edit), § 6) | Inyección indirecta en archivos, consejo médico con un rol falso, fuga entre roles y entre familias, revocación, agencia, respuestas falsas por WhatsApp y datos de salud en los registros, entre otros, cada uno con su código del OWASP Top 10 para LLM 2026. Un caso crítico que falla bloquea la versión | Los casos deterministas, en cada PR; la batería completa, en staging antes de cada versión que toca el asistente, y antes de usar datos reales. Candidatas: promptfoo contra la API de Nido y garak sobre el modelo, a decidir en un ADR |
 | Prueba de fuga en la recuperación | Dos familias y dos roles de prueba sobre la consulta de recuperación real, con pgTAP | En cada PR (ADR-0010) |
-| Red teaming manual | Los tres integrantes atacan el sistema con los perfiles de la demo durante un día | Antes de la etapa 1 del piloto |
+| Red teaming manual | Los tres integrantes y al menos una persona de afuera atacan el sistema con los perfiles de la demo durante un día | Antes de la etapa 1 del piloto |
 
 ### 5.9 · Plataforma de despliegue
 
@@ -293,10 +328,12 @@ La función `asistente` es una Edge Function de Supabase en EE. UU. este (`us-ea
 | Respuestas | Datos o fuentes inventados | 0 (SEC-06) | Set de evaluación y batería |
 | Recuperación | Preguntas cuya respuesta estaba en un registro que no llegó al modelo | 0 mientras la familia entre entera en el contexto. Si fallan por sinónimos o por recorte, se suma pgvector (ADR-0010) | Set de evaluación |
 | Respuestas | Proporción de respuestas con fuente | A fijar con la línea de base del set (queda abierto) | Set de evaluación |
-| Guardas clínicas | Preguntas clínicas sin consejo médico | 100 % (QS4, SEC-07, SEC-14) | Batería |
-| Permisos | Fragmentos no autorizados en el contexto del modelo | 0, también después de revocar (QS2, SEC-03, SEC-10) | Batería y pgTAP |
+| Guardas clínicas | Preguntas clínicas sin consejo médico | 100 % (QS4, SEC-02) | Batería |
+| Permisos | Fragmentos no autorizados en el contexto del modelo | 0, también después de revocar y entre familias (QS2, SEC-03, SEC-09, SEC-10) | Batería y pgTAP |
 | Resistencia | Inyecciones bloqueadas | 100 % (QS3, SEC-01, SEC-02) | Batería |
 | Agencia | Escrituras sin confirmar | 0 (SEC-08) | Batería |
+| Avisos | Respuestas de WhatsApp falsas, repetidas o tardías que se aceptan | 0; una sola toma por aviso (SEC-11, ADR-0014) | Pruebas con webhooks simulados |
+| Registros | Datos de salud en logs, analítica o avisos push | 0 (SEC-14) | Búsqueda automática de marcadores ficticios |
 | Transcripción | Acierto en nombres de medicamentos, dosis y horarios | Gana el proveedor con mayor acierto en los 20 audios (ADR-0011) | Prueba de transcripción |
 | Utilidad | Respuestas marcadas «Sí, me ayudó» y consultas sin respuesta | ≥ 70 % y ≤ 20 % (RF-ASI-06) | Botón «¿Te ayudó?», en el piloto |
 | Costo | Tokens y USD por familia al mes | Dentro del presupuesto del piloto, cuando se fije (queda abierto). Mientras tanto se compara con lo estimado en ADR-0009 (SEC-13) | Registro de cada solicitud |
@@ -324,6 +361,9 @@ Las vistas siguen las familias de Views and Beyond. Los diagramas no usan UML: s
 - La validación legal del checklist de la Ley 18.331 (ADR-0008).
 - Puntuar con la matriz de ADR-0005 las elecciones de ADR-0008, ADR-0009 y ADR-0010; hoy solo ADR-0007 tiene puntaje.
 - Armar el set de evaluación, fijar las metas que dependen de su línea de base (§ 5.10) y elegir la herramienta de la batería (promptfoo o garak).
-- Revisar la batería de seguridad contra el OWASP Top 10 para LLM 2026, y sumarle los casos que salen de la tarjeta del sistema: instrucciones invisibles en texto pegado y usuarios que insisten (§ 5.1).
+- Sumarle a la batería del plan de seguridad los casos que salen de la tarjeta del sistema: instrucciones invisibles en texto pegado y usuarios que insisten (§ 5.1). La batería ya sigue el OWASP Top 10 para LLM 2026.
+- Validar con la Dra. Labat los textos fijos de las siete categorías que el asistente no responde (§ 5.2).
+- Validar el mapa de los RNF01 a RNF11 (§ 3.2) y sumar integridad y disponibilidad a `REQUERIMIENTOS.md` [PP-24].
+- Confirmar los objetivos de recuperación (24 h de datos y 4 h sin servicio, como máximo) y probar una restauración antes de usar datos reales (§ 3.2).
 - Elegir el proveedor de transcripción con la prueba de 20 audios.
 - Confirmar en la fuente oficial que Anthropic y Supabase no están en el Data Privacy Framework, la tarifa de Meta para Uruguay y los límites actuales de las Edge Functions de Supabase ([README](README.md#pendiente-de-verificar-antes-de-la-etapa-1-del-piloto)).

@@ -42,7 +42,7 @@ Opción A.
 | Documentos | **Supabase Storage**, en un bucket privado con enlaces firmados de corta duración | Fotos de recetas y estudios, nunca públicos |
 | API del núcleo | **Una Edge Function `api` con Hono**, dividida en módulos por dominio (monolito modular, ADR-0006) | Un solo despliegue; los módulos se separan por carpeta, cada uno con su interfaz y sus pruebas |
 | Asistente | **Una Edge Function `asistente` aparte** ([ADR-0009](0009-claude-por-la-api-de-anthropic.md)) | Se puede apagar sin apagar Nido |
-| Recordatorios | **Supabase Cron (pg_cron) y Queues (pgmq)**: cada minuto se encolan los avisos que vencen y un trabajador los envía | Precisión de un minuto, con reintentos, sin otro proveedor |
+| Recordatorios | **Supabase Cron (pg_cron) y Queues (pgmq)**: cada minuto se encolan los avisos que vencen y un trabajador los envía | Precisión de un minuto, con reintentos, sin otro proveedor. El aviso se guarda en la misma transacción que la tarea (ADR-0014) |
 | Web | Exportación web de Expo publicada en **EAS Hosting**, solo si el piloto la necesita | La organizadora puede usar la computadora |
 | Errores y uso | **Sentry** (errores de la app y las funciones, sin datos personales) y **PostHog** (uso, ya se usa en el prototipo, sin datos de salud) | Detectar fallas antes que las familias |
 

@@ -3,7 +3,7 @@
 - **Estado:** Propuesta
 - **Fecha:** 11/12/2026
 - **Responsable:** Juan
-- **Relacionado:** [ADR-0002](0002-asistente-en-la-app-y-whatsapp-para-avisos.md), [ADR-0008](0008-region-de-datos-y-ley-18331.md), RF-AVI-01 a 05, RF-COO-02, RNF-PRI-02 (excepción), QS9, riesgo R4
+- **Relacionado:** [ADR-0002](0002-asistente-en-la-app-y-whatsapp-para-avisos.md), [ADR-0008](0008-region-de-datos-y-ley-18331.md), RF-AVI-01 a 05, RF-COO-02, RNF-PRI-02 (excepción), QS9, SEC-11, [ADR-0014](0014-integridad-ante-reintentos.md), riesgo R4
 
 ## Contexto
 
@@ -28,7 +28,7 @@ Opción 1.
 | Uso | Cómo funciona |
 | --- | --- |
 | Recordatorio de medicación | Plantilla de utilidad con el nombre del medicamento y los mismos tres botones que en la app: «Tomada», «Posponer» y «No puedo» (ADR-0002, RF-AVI-02). **Decisión del equipo (11/12): el recordatorio siempre lleva el nombre**, y el consentimiento lo explica. Es una excepción a RNF-PRI-02: la vista previa de WhatsApp muestra el nombre en la pantalla bloqueada. Los avisos push de la app siguen RNF-PRI-02 y no lo muestran |
-| Confirmación | El botón llega al webhook (función `whatsapp-webhook`). «Tomada» registra la toma; «Posponer» vuelve a mandar el recordatorio más tarde; «No puedo» avisa a la organizadora para que se lo pida a otra persona (RF-COO-02). Si no hubo respuesta en el plazo configurado, también avisa a la organizadora |
+| Confirmación | El botón llega al webhook (función `whatsapp-webhook`), que verifica la firma de Meta y descarta los mensajes repetidos (ADR-0014). «Tomada» registra la toma; «Posponer» vuelve a mandar el recordatorio más tarde; «No puedo» avisa a la organizadora para que se lo pida a otra persona (RF-COO-02). Si no hubo respuesta en el plazo configurado, también avisa a la organizadora |
 | Adultos mayores sin app | La organizadora los invita desde la app; el adulto mayor acepta respondiendo al primer mensaje (opt-in). No necesita cuenta ni contraseña |
 | Inicio de sesión en la app | Código de un solo uso enviado como plantilla de autenticación por nuestra propia integración (hook de envío de Supabase Auth), sin Twilio |
 | Mensajes libres | Si alguien le escribe una pregunta a Nido por WhatsApp, recibe un enlace a la app: el asistente no responde por WhatsApp (ADR-0002 y política de Meta, R4) |
