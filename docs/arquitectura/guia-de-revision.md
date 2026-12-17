@@ -2,7 +2,7 @@
 
 Respuestas, punto por punto, a la guía «Requerimientos mínimos para hacer evaluaciones de arquitecturas en tutorías de rol para Arquitectura» (Gastón Mousqués, publicada en Aulas). Cada respuesta es corta y enlaza al documento que tiene el detalle.
 
-- **Estado:** propuesta del 12/12/2026, actualizada el 14/12 con el plan de seguridad, para la revisión de arquitectura ([issue #1](https://github.com/jkalicha/nido/issues/1)).
+- **Estado:** propuesta del 12/12/2026, actualizada el 14/12 con el plan de seguridad y el 15/12 con las decisiones sobre los documentos de Martín y de Joaquín, para la revisión de arquitectura ([issue #1](https://github.com/jkalicha/nido/issues/1)).
 - **Alcance:** es un primer bosquejo. El ciclo de vida es evolutivo, así que la arquitectura va a cambiar entre versiones (reunión con Marcelo, 12/11).
 - **Material de apoyo:** la [página de una hoja](arquitectura-de-nido.html) con los diagramas (GitHub muestra su código: hay que abrirla en el navegador), el [README de arquitectura](README.md), los [ADR 0001 a 0014](adr/) y el [plan de seguridad de la IA y de los datos](https://docs.google.com/document/d/1lby-oen9hdxzwe8rOuKb4Fa-w494HWHo6pzdCfSuuEw/edit) (Martín, 13/12; [issue #2](https://github.com/jkalicha/nido/issues/2)), que tiene el modelo de amenazas, los riesgos y la batería de pruebas.
 
@@ -44,9 +44,9 @@ Respuestas, punto por punto, a la guía «Requerimientos mínimos para hacer eva
 
 | Objetivo | Indicador principal | Meta inicial |
 | --- | --- | --- |
+| **Proyecto (emprendimiento):** captar familias y lograr uso recurrente | Familias activas a la semana 4 | Activación ≥ 60 %; retención ≥ 50 % |
 | **Producto:** simplificar y optimizar la gestión de la salud familiar | Encuesta periódica a las familias del piloto, con SUS | SUS ≥ 68 en la primera ronda y ≥ 75 al cierre |
-| **Equipo (emprendimiento):** captar familias y lograr uso recurrente | Familias activas a la semana 4 | Activación ≥ 60 %; retención ≥ 50 % |
-| **Proyecto (académico):** aplicar un proceso de ingeniería justificado y medible | Requerimientos con evidencia y prueba | 100 %; cada decisión en un ADR |
+| **Equipo (académico):** aplicar un proceso de ingeniería justificado y medible | Requerimientos con evidencia y prueba | 100 %; cada decisión en un ADR |
 
 Detalle y forma de medición: [gestión del proyecto](https://github.com/JuanCortabarria/VaPrototipo_Nido/blob/main/docs/tesis/07-gestion-del-proyecto.md).
 
@@ -63,7 +63,11 @@ Son los requerimientos Must sin los que Nido no tendría sentido, agrupados por 
 | **Cuidadora** (Rosa) | Ver la agenda y registrar tomas y cuidados según su permiso (RF-PER-02, RF-HOY-06, RF-MED-03, RF-MED-04). Recibir los avisos (RF-AVI-06) | Permisos por nivel y por persona, que se aplican fila por fila en la base |
 | **Otros integrantes** (Fernando, Lucía; un menor sin cuenta lo gestiona un adulto) | Ver solo lo que les compartieron, sin pistas de lo demás (RF-PER-03, RNF-PRI-01). Recibir tareas reasignadas (RF-COO-03). Preguntarle al asistente solo por lo que pueden ver (RF-ASI-04) | Lo que no se puede ver no aparece, tampoco en una respuesta del asistente |
 
-**Cómo se traducen a permisos.** Los grupos no son roles que se guardan en la base. La base guarda qué puede hacer cada persona sobre cada integrante, con los tres niveles de RF-PER-02, y las políticas RLS comprueban eso en cada consulta. Así, una misma persona puede organizar la salud de su madre y no ver nada de su hermano. Los cinco perfiles del plan de seguridad (§ 3) son combinaciones típicas de esos niveles:
+**El stock entra en el POC.** Descontar en cada toma la cantidad que indica el plan (medio comprimido, 20 gotas, 5 ml; decisión del 17/12) y mostrar cuántos días alcanza son Must (RF-MED-04, RF-MED-05), y la toma y el descuento se anotan juntos, una sola vez (ADR-0014). El documento de arquitectura del 28/11 proponía dejarlo para después del POC; el 15/12 se decidió mantenerlo.
+
+**Quién es dueño del dato.** Va aparte de lo que cada uno puede hacer, porque es lo que pide la ley para el consentimiento (Ley 18.331, art. 18). El **titular** es el adulto que consiente sobre sus propios datos y decide quién ve cada categoría: Antonio, sobre lo suyo. Una **persona representada** es un menor, o un adulto que no puede consentir, y por ella consiente su representante legal, como un padre por su hijo. Una misma persona puede ser titular de lo suyo y organizar la salud de otros, como Sofía. Cómo se representa a un adulto que no puede consentir lo valida el asesor legal (ADR-0008).
+
+**Cómo se traducen a permisos.** Los grupos no son roles que se guardan en la base. La base guarda qué puede hacer cada persona sobre cada integrante, con los tres niveles de RF-PER-02, y las políticas RLS comprueban eso en cada consulta. **Los niveles son acumulativos** (decisión del 17/12): 1, ver agenda; 2, registrar y administrar medicación, que incluye la agenda; 3, ver información de salud, que incluye los dos anteriores. Las políticas comparan con «nivel ≥ N». El orden deja a Rosa en el nivel 2: da las tomas con el medicamento, la dosis y la hora, sin ver estudios ni diagnósticos. Así, una misma persona puede organizar la salud de su madre y no ver nada de su hermano. Los cinco perfiles del plan de seguridad (§ 3) son combinaciones típicas de esos niveles:
 
 | Perfil del plan de seguridad | Grupo de esta guía | Sus tareas | Ver agenda | Ver información de salud | Registrar y administrar medicación |
 | --- | --- | --- | --- | --- | --- |
@@ -73,7 +77,7 @@ Son los requerimientos Must sin los que Nido no tendría sentido, agrupados por 
 | Familiar con acceso limitado | Otros integrantes (Fernando, Lucía) | Sí | Si se lo dan | No | No |
 | Menor sin cuenta | Lo gestiona un adulto responsable (RF-PER-09) | — | — | — | — |
 
-Un documento «Solo yo» no lo ve nadie más, aunque tenga el nivel de salud (RF-PER-04). Las categorías del plan de seguridad corresponden a estos niveles: turnos y tareas, a «ver agenda»; diagnósticos y estudios, a «ver información de salud»; medicación e indicaciones, a «registrar y administrar medicación».
+Un documento «Solo yo» no lo ve nadie más, aunque tenga el nivel de salud (RF-PER-04). Si alguien pide por su identificador un registro que no puede ver, la API responde 404, igual que si no existiera, y las listas lo dejan afuera en silencio: la respuesta no revela que existe (RNF-PRI-01; decisión del 17/12, tomada del diseño técnico del POC). Las categorías del plan de seguridad corresponden a estos niveles: turnos y tareas, a «ver agenda»; diagnósticos y estudios, a «ver información de salud»; medicación e indicaciones, a «registrar y administrar medicación».
 
 ### 3.2 · Atributos de calidad
 
@@ -106,7 +110,7 @@ RNF04 y RNF08 no tienen un equivalente en el catálogo detallado: la arquitectur
 | Capacidad de interacción y accesibilidad | QS6 y QS7: una persona nueva registra una toma sin ayuda; un adulto mayor con letra grande llega al botón «Tomada» | Se resuelve sobre todo en el diseño. La arquitectura aporta WhatsApp para quien no usa la app (ADR-0012) y actualizaciones sin pasar por la tienda, para iterar rápido entre rondas (ADR-0007) |
 | Mantenibilidad | Ciclo evolutivo, con código escrito por agentes de IA | Monolito modular, TypeScript estricto y controles en CI (ADR-0006, ADR-0013) |
 | Integridad | Una toma se marca desde dos teléfonos, o Meta reenvía la respuesta: queda 1 toma y el stock baja 1 unidad | Claves de idempotencia, restricciones únicas y la tarea con su aviso en una sola transacción (ADR-0014) |
-| Disponibilidad y recuperación | Se cae la base o se borra algo por error. Propuesta: perder como máximo 24 h de datos y volver a funcionar en 4 h | Copia diaria del plan Pro de Supabase, que se guarda 7 días. Antes de usar datos reales se prueba una restauración. La recuperación a cualquier momento (PITR) es un agregado pago y se decide con el presupuesto |
+| Disponibilidad y recuperación | Se cae la base o se borra algo por error. Meta (decidida el 15/12): perder como máximo 24 h de datos y volver a funcionar en 4 h | Copia diaria del plan Pro de Supabase, que se guarda 7 días. Antes de usar datos reales se prueba una restauración. La recuperación a cualquier momento (PITR) es un agregado pago y se decide con el presupuesto |
 
 **Asociados a requerimientos primarios**
 
@@ -191,7 +195,7 @@ Cada decisión es un ADR con estado, contexto, opciones consideradas, decisión 
 **Tarjeta del modelo.** La [tarjeta del sistema de Claude Opus 5.5](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) (Anthropic, 22/09/2026) y la [ficha del modelo](https://platform.claude.com/docs/en/models/opus-5-5/overview). De la ficha tomamos:
 
 - **Publicado el 22/09/2026**, con conocimiento hasta junio de 2026. Para Nido no importa: el modelo responde con los datos de la familia, no con lo que sabe.
-- **Ventana de contexto de un millón de tokens** y salida de hasta 128.000: permite pasarle al modelo los datos de una familia enteros (ADR-0010).
+- **Ventana de contexto de un millón de tokens** y salida de hasta 128.000: permitiría pasarle al modelo los datos de una familia enteros, pero se le pasa solo lo vigente y lo más relevante, hasta unos 5.000 tokens, por costo (ADR-0010, ADR-0015).
 - **Entrada de texto e imágenes**, sin audio: por eso la transcripción va aparte (ADR-0011).
 - **Razonamiento adaptativo y esfuerzo configurable** (por defecto, medio): el esfuerzo se fija en cada llamada (§ 5.2).
 - Los precios (tabla de arriba) y la política de datos de la API (ADR-0009).
@@ -245,17 +249,19 @@ Si más adelante hay varios agentes con estado, se evalúa un framework en un AD
 
 ### 5.5 · Agentes y herramientas
 
-**En el POC y el piloto no hay agentes: el modelo no tiene herramientas.** Por cada pregunta, la API busca con la identidad de la sesión los registros que esa persona puede ver (§ 5.6) y le pasa a la función `asistente` la pregunta y esos registros, nada más. El asistente hace una sola llamada a la Messages API y revisa la respuesta con las guardas clínicas antes de devolverla. La extracción tampoco es un agente: es una sola llamada con salida estructurada. El recorrido de una pregunta está en el diagrama 2 de la [página de una hoja](arquitectura-de-nido.html).
+**En el POC y el piloto no hay agentes: el modelo no tiene herramientas.** Por cada pregunta, la API busca con la identidad de la sesión los registros que esa persona puede ver (§ 5.6) y le pasa a la función `asistente` la pregunta, los últimos turnos de esa conversación y esos registros, nada más. El asistente hace una sola llamada a la Messages API y revisa la respuesta con las guardas clínicas antes de devolverla. La extracción tampoco es un agente: es una sola llamada con salida estructurada. El recorrido de una pregunta está en el diagrama 2 de la [página de una hoja](arquitectura-de-nido.html).
 
 **Por qué no hay herramientas:**
 
-- **No hacen falta:** los datos de una familia entran enteros en el contexto (ADR-0010), así que el modelo no necesita salir a buscar.
+- **No hacen falta:** una sola consulta arma el contexto con lo vigente y lo más relevante de la familia (ADR-0010), así que el modelo no necesita salir a buscar.
 - **El modelo no elige qué ve:** la búsqueda la arma la API con la sesión, bajo RLS (ADR-0003). No hay un filtro ni una herramienta que una inyección de instrucciones pueda torcer (OWASP LLM01 y LLM03).
 - **Una llamada por pregunta** se mide y se acota mejor que un bucle: tiene un tope de tokens de salida, para controlar el costo (OWASP LLM06).
 
 **Cómo propone acciones sin herramientas.** Para pedidos como «Agregar a mi día» en un plan de salida (RF-ASI-02), la respuesta trae, además del texto, una lista de acciones propuestas con salida estructurada. El esquema está en `packages/ia` y la respuesta se valida con Zod. El modelo no escribe nada: la app muestra la propuesta y solo la confirmación de la persona llama a la API (ADR-0004, prueba SEC-08). El asistente puede proponer agregar algo, igual que la extracción; si le piden cambiar o borrar, contesta con el texto fijo de «pedido de cambio» y un acceso a la pantalla donde se hace.
 
 **Qué se registra de cada respuesta** (plan de seguridad, § 2.4). Un registro de acceso restringido, sin el texto de la pregunta ni el de la respuesta: quién preguntó y de qué familia, cuándo, los identificadores de los registros que recibió el modelo y de los que citó, la categoría si la pregunta se rechazó, las versiones del prompt y del modelo, y los tokens y el costo. No se registran los registros que el filtro dejó afuera: RLS no los devuelve, y listarlos pediría una consulta con más permisos que los de esa persona. Los rechazos de la API (SEC-04) sí quedan en la auditoría. Por la misma razón, la categoría «datos sin permiso» se contesta igual que «no lo encontré»: el modelo nunca recibe lo que la persona no puede ver, así que la respuesta no revela si existe (RNF-PRI-01).
+
+**Memoria: solo la conversación en curso** (decisión del 15/12). La API guarda las preguntas y respuestas de cada conversación en Postgres, bajo RLS, y le pasa al modelo los últimos 10 turnos, para que entienda «¿y la de mi mamá?». No hay memoria entre conversaciones: lo que Nido recuerda son sus registros, que ya tienen permisos y borrado. En cada pregunta la recuperación vuelve a correr con la sesión, y se descartan los turnos anteriores que citan registros que la persona ya no puede ver (SEC-09). Para eso, cada turno guarda los identificadores de los registros que recibió y citó (tabla `turn_sources` del diseño técnico del POC, decisión del 17/12), y la API los vuelve a comprobar con la sesión antes de pasar el turno al modelo. Las conversaciones se borran a los 30 días o cuando la persona las borra; el plazo lo valida el asesor legal (ADR-0008). Este historial es un dato de la familia, distinto del registro técnico de arriba, que no guarda texto.
 
 **Cuándo se agregaría un agente.** Si el set de evaluación muestra preguntas que una sola búsqueda no resuelve, o si una familia ya no entra en el contexto, se evalúa darle al modelo una herramienta de búsqueda que pase por la API con la identidad de la sesión. Esa decisión iría en un ADR nuevo.
 
@@ -265,7 +271,7 @@ Si más adelante hay varios agentes con estado, se evalúa un framework en un AD
 
 **Por qué:**
 
-- **El volumen es chico:** aun con 100 documentos ya extraídos a texto, una familia ocupa unos 50.000 tokens, y el modelo acepta un millón. Si una familia pasa de unos 100.000 tokens, se ordena por relevancia y se recorta.
+- **El volumen es chico:** aun con 100 documentos ya extraídos a texto, una familia ocupa unos 50.000 tokens. Entraría entera, pero cada pregunta pagaría todo ese contexto. Por eso se manda siempre lo vigente (la medicación activa y la agenda de los próximos 7 días) y, ordenado por la búsqueda de texto, lo más relevante, hasta unos 5.000 tokens (actualizado el 17/12, ADR-0015).
 - **Los mismos permisos que el resto:** la recuperación no tiene un segundo lugar donde fallar, como pasaría con una base vectorial aparte.
 - **Un proveedor menos** y, por lo tanto, una transferencia internacional menos que consentir.
 - **Respuestas auditables:** se puede ver exactamente qué registros recibió el modelo.
@@ -282,7 +288,7 @@ El asistente solo usa **datos de la propia familia que una persona ya confirmó*
 - Notas de cuidado.
 - Transcripciones confirmadas de audios. El audio se borra cuando la persona confirma lo extraído (ADR-0011).
 
-No usa información médica externa, búsquedas en internet (las herramientas web de la API no se usan, ADR-0009) ni datos de otras familias. Para evaluar se usan solo datos ficticios (§ 5.8).
+Además recibe los últimos turnos de la conversación en curso (§ 5.5). No usa información médica externa, búsquedas en internet (las herramientas web de la API no se usan, ADR-0009) ni datos de otras familias. Para evaluar se usan solo datos ficticios (§ 5.8).
 
 ### 5.8 · Pipelines
 
@@ -326,7 +332,7 @@ La función `asistente` es una Edge Function de Supabase en EE. UU. este (`us-ea
 | Extracción | Acierto por campo crítico (medicamento, dosis, frecuencia, fechas) | ≥ 90 %, y 100 % de lo ilegible marcado como ilegible (QS5) | Set de evaluación |
 | Extracción | Datos guardados sin confirmar | 0 (QS5) | Prueba automática del flujo de confirmación |
 | Respuestas | Datos o fuentes inventados | 0 (SEC-06) | Set de evaluación y batería |
-| Recuperación | Preguntas cuya respuesta estaba en un registro que no llegó al modelo | 0 mientras la familia entre entera en el contexto. Si fallan por sinónimos o por recorte, se suma pgvector (ADR-0010) | Set de evaluación |
+| Recuperación | Preguntas cuya respuesta estaba en un registro que no llegó al modelo | Como máximo 2 de las 50 preguntas con respuesta. Si fallan más, se sube el límite de tokens y, si no alcanza, se suma pgvector (ADR-0010) | Set de evaluación |
 | Respuestas | Proporción de respuestas con fuente | A fijar con la línea de base del set (queda abierto) | Set de evaluación |
 | Guardas clínicas | Preguntas clínicas sin consejo médico | 100 % (QS4, SEC-02) | Batería |
 | Permisos | Fragmentos no autorizados en el contexto del modelo | 0, también después de revocar y entre familias (QS2, SEC-03, SEC-09, SEC-10) | Batería y pgTAP |
@@ -355,7 +361,7 @@ Las vistas siguen las familias de Views and Beyond. Los diagramas no usan UML: s
 
 ## Lo que queda abierto
 
-- La fecha de entrega final del proyecto [PP-11].
+- La fecha de entrega final del proyecto [PP-11]. El documento de Martín propone el 27/09/2027; falta confirmarla.
 - El presupuesto del piloto, y con él la meta de costo de § 5.10.
 - Constituir la empresa, que bloquea el piloto con datos reales [PP-25].
 - La validación legal del checklist de la Ley 18.331 (ADR-0008).
@@ -364,6 +370,16 @@ Las vistas siguen las familias de Views and Beyond. Los diagramas no usan UML: s
 - Sumarle a la batería del plan de seguridad los casos que salen de la tarjeta del sistema: instrucciones invisibles en texto pegado y usuarios que insisten (§ 5.1). La batería ya sigue el OWASP Top 10 para LLM 2026.
 - Validar con la Dra. Labat los textos fijos de las siete categorías que el asistente no responde (§ 5.2).
 - Validar el mapa de los RNF01 a RNF11 (§ 3.2) y sumar integridad y disponibilidad a `REQUERIMIENTOS.md` [PP-24].
-- Confirmar los objetivos de recuperación (24 h de datos y 4 h sin servicio, como máximo) y probar una restauración antes de usar datos reales (§ 3.2).
+- Probar una restauración antes de usar datos reales y medir que se cumplan los objetivos de recuperación: 24 h de datos y 4 h sin servicio, como máximo (§ 3.2).
 - Elegir el proveedor de transcripción con la prueba de 20 audios.
 - Confirmar en la fuente oficial que Anthropic y Supabase no están en el Data Privacy Framework, la tarifa de Meta para Uruguay y los límites actuales de las Edge Functions de Supabase ([README](README.md#pendiente-de-verificar-antes-de-la-etapa-1-del-piloto)).
+- Dos alternativas del [documento de Martín](https://docs.google.com/document/d/1xbb9bNbJKtCgBM1b4PSN6E5SckxZLQ6ivITOXYETbkA/edit) que el equipo todavía no decidió: buscar por significado (pgvector, búsqueda híbrida y reordenamiento) desde el POC, en vez de esperar a que fallen las pruebas (§ 5.6, ADR-0010); y clasificar la pregunta con una llamada aparte, antes de responder (§ 5.2).
+
+## Posibles mejoras
+
+Salen del [documento de Martín](https://docs.google.com/document/d/1xbb9bNbJKtCgBM1b4PSN6E5SckxZLQ6ivITOXYETbkA/edit) (13/12) y del [de Joaquín](https://docs.google.com/document/d/1itrEeJUUq8ExOixRDCn-CpD53OI0B2UKuzEyyvAXLZI/edit) (28/11). Están anotadas, no decididas:
+
+- **Reglas al leer una receta.** La IA no decide para quién es: es la persona que eligió quien la cargó, y si el documento nombra a otra, pide revisión. Cada campo queda leído, dudoso, ilegible o ausente, y lo dudoso no deja confirmar. El prompt recibe la fecha y la hora de Montevideo. Si la salida no pasa la validación, se muestra el texto fijo.
+- **Metas y set de evaluación.** Metas para lo que § 5.10 deja abierto: el asistente responde con p95 ≤ 6 s y la extracción tarda ≤ 30 s; ≥ 95 % de citas correctas y de «no lo encontré» cuando corresponde; ≤ 10 % de consultas válidas bloqueadas. Un set con preguntas sin respuesta y otro para la clasificación.
+- **Etapas de prueba y ley.** Una tabla con los casos SEC que corren en cada PR, en staging y antes de datos reales, y qué cambios disparan la batería completa. Sumar al checklist de ADR-0008 la evaluación de impacto antes de tratar datos reales, que piden los dos documentos (Decreto 64/020).
+- **Modelo de clases.** El modelo del primer recorrido (Cuenta, PerfilCuidado, PermisoCuidado, FuenteIndicacion, PropuestaTarea y Tarea), con una regla: si la propuesta cambió mientras alguien la revisaba, la app pide revisarla de nuevo.

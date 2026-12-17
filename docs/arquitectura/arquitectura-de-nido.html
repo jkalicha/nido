@@ -212,7 +212,7 @@
       <text x="312" y="244" class="m">registros permitidos</text>
 
       <line class="ida" x1="300" y1="290" x2="696" y2="290"/>
-      <text x="312" y="282" class="m">pregunta + registros (nada más)</text>
+      <text x="312" y="282" class="m">pregunta + últimos turnos + registros</text>
 
       <line class="ida" x1="700" y1="330" x2="876" y2="330"/>
       <text x="712" y="322" class="m">registros con citas</text>
@@ -349,7 +349,7 @@
       <tr><td>Plataforma</td><td>Supabase, EE. UU. este</td><td>Base, login, archivos, funciones y tareas programadas en un proveedor; USD 25 por mes</td></tr>
       <tr><td>Región</td><td>EE. UU., con consentimiento</td><td>La IA ya guarda en EE. UU.; Europa o San Pablo no evitan la transferencia</td></tr>
       <tr><td>IA</td><td>Claude por la API de Anthropic</td><td>No entrena con los datos ni guarda las conversaciones por defecto; procesa en EE. UU.</td></tr>
-      <tr><td>Búsqueda</td><td>Filtros en Postgres, sin índice vectorial</td><td>Los datos de una familia entran enteros en el modelo, con los mismos permisos que el resto</td></tr>
+      <tr><td>Búsqueda</td><td>Filtros en Postgres, sin índice vectorial</td><td>Lo vigente de la familia y lo más relevante, hasta unos 5.000 tokens por pregunta, con los mismos permisos que el resto</td></tr>
       <tr><td>Audio</td><td>Servicio externo detrás de un adaptador</td><td>Claude no acepta audio; el proveedor se elige probando 20 audios</td></tr>
       <tr><td>WhatsApp</td><td>Cloud API de Meta, directo</td><td>El canal de los adultos mayores, al menor costo</td></tr>
     </tbody>

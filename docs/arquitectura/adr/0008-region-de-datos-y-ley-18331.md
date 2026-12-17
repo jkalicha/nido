@@ -20,6 +20,7 @@ Lo que encontramos en la investigación del 11/12:
 1. **Unión Europea (Fráncfort):** la base queda en un destino adecuado, pero la IA igual procesa en EE. UU., así que el consentimiento se necesita de todas formas. Mayor latencia desde Uruguay (unos 220 ms).
 2. **San Pablo:** menor latencia (unos 40 ms), pero Brasil no es adecuado para la URCDP y la IA igual está en EE. UU.: dos transferencias en vez de una.
 3. **Estados Unidos, costa este (us-east-1):** base, archivos, funciones y modelo en el mismo país. Una sola transferencia para explicar y consentir. Latencia aceptable (unos 130 ms).
+4. **Todo en la Unión Europea, con Claude por un proveedor de nube con región europea** (propuesta de Martín, 13/12): evitaría la transferencia a EE. UU., pero suma un proveedor de nube y su contrato, y habría que confirmar que Opus 5.5 se puede usar procesando solo en Europa. El 15/12 se mantuvo la opción 3.
 
 ## Decisión
 

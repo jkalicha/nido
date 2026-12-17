@@ -29,6 +29,8 @@ Puntaje de 1 a 5 por criterio, con los pesos de ADR-0005.
 | Madurez (10 %) | 4 | 5 | 5 |
 | **Total ponderado** | **4,25** | 3,95 | 3,60 |
 
+También se consideró **D. una app web instalable (PWA) y un backend en Python con FastAPI, en contenedores** (propuesta de Martín, 13/12). Aprovecha lo que el equipo hizo con Python y LangGraph, pero LangGraph no hace falta porque no hay agentes (guía § 5.4). En iPhone, el push web solo llega si la persona agrega Nido a la pantalla de inicio. Los permisos quedarían en el código de la API, no en la base. Y serían dos lenguajes y más piezas que operar: contenedores, cola e identidad. El 15/12 se mantuvo la opción A.
+
 ## Decisión
 
 Opción A.
