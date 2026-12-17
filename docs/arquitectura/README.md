@@ -72,7 +72,7 @@ flowchart TB
     WHK --> DB
 ```
 
-La regla central no cambia: **el asistente nunca decide permisos**. La consulta de recuperación corre con la identidad de la sesión y bajo RLS, y el asistente solo recibe lo que esa consulta devuelve ([ADR-0003](adr/0003-autorizacion-antes-de-recuperar-en-el-rag.md), [ADR-0010](adr/0010-recuperacion-sin-indice-vectorial-en-el-poc.md)).
+La regla central no cambia: **el asistente nunca decide permisos**. La consulta de recuperación corre con la identidad de la sesión y bajo RLS, y el asistente solo recibe lo que esa consulta devuelve y los últimos turnos de esa conversación, sin los que citan registros que la persona ya no puede ver (tabla `turn_sources`; [ADR-0003](adr/0003-autorizacion-antes-de-recuperar-en-el-rag.md), [ADR-0010](adr/0010-recuperacion-sin-indice-vectorial-en-el-poc.md)).
 
 ## Vista de módulos (propuesta del 12/12)
 
@@ -164,7 +164,7 @@ Todo en EE. UU., costa este, para que haya una sola transferencia internacional 
 | Cuentas de tienda | unos 10 | Apple USD 99 por año; Google USD 25 una vez |
 | **Total** | **unos 200 a 430** | Se reemplaza por el costo medido en la etapa 1 |
 
-El rubro que más pesa es la IA. Si el presupuesto no alcanza, el equipo decide si prueba un modelo más barato con el set de evaluación (ADR-0009).
+El rubro que más pesa es la IA. Con las reglas de [ADR-0015](adr/0015-costo-del-piloto-por-tarea.md) (Opus solo en la extracción, Sonnet en el asistente con menos contexto, respuestas directas sin IA y WhatsApp solo para quien no usa la app), el total baja a unos USD 115 a 140 por mes, o USD 2,30 a 2,80 por familia.
 
 ## Pendiente de verificar antes de la etapa 1 del piloto
 
@@ -195,6 +195,7 @@ La lista completa de lo que queda abierto, incluidas las decisiones, está en la
 | [0012](adr/0012-whatsapp-con-la-cloud-api-de-meta.md) | WhatsApp con la Cloud API de Meta, sin intermediarios | Propuesta |
 | [0013](adr/0013-repositorio-y-trabajo-con-agentes.md) | Monorepo con controles automáticos, para que el código lo escriban agentes de IA | Propuesta |
 | [0014](adr/0014-integridad-ante-reintentos.md) | Integridad ante reintentos: idempotencia y aviso en la misma transacción | Propuesta |
+| [0015](adr/0015-costo-del-piloto-por-tarea.md) | Bajar el costo del piloto: cada tarea con el modelo y el canal que le alcanza | Propuesta (reparto de modelos elegido el 17/12) |
 
 ## Trazabilidad requisito → componente → prueba
 
